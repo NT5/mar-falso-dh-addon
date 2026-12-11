@@ -21,5 +21,5 @@ if (-not (Test-Path $bak)) {
     Copy-Item "$dir\DistantHorizons.sqlite*" $bak
 }
 foreach ($f in Get-ChildItem "$bak\DistantHorizons.sqlite*") { "respaldo: $($f.Name)  $([math]::Round($f.Length/1MB)) MB" }
-Copy-Item "$PSScriptRoot\marfalso-0.1.jar" "$mc\mods\"
+Copy-Item "$(Split-Path $PSScriptRoot)\out\marfalso-0.1.jar" "$mc\mods\"
 "Mod instalado."
