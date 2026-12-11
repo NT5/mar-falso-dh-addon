@@ -1,6 +1,8 @@
 package marfalso;
 
+import java.util.List;
 import marfalso.core.FakeDetector;
+import marfalso.core.TerrainBlend;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
@@ -18,16 +20,22 @@ final class ChunkFactory {
         return new LevelChunk(world, new ChunkPos(cx, cz));
     }
 
-    static LevelChunk sea(ClientLevel world, int cx, int cz) {
+    /** Sin muestras sale mar. La capa de esponja del fondo marca el chunk como inventado. */
+    static LevelChunk terrain(ClientLevel world, int cx, int cz, List<TerrainBlend.Sample<BlockState>> samples) {
         LevelChunk chunk = empty(world, cx, cz);
-        BlockState water = Blocks.f_49990_.m_49966_(), sand = Blocks.f_49992_.m_49966_();
+        BlockState water = Blocks.f_49990_.m_49966_(), sand = Blocks.f_49992_.m_49966_(),
+            marker = Blocks.f_50056_.m_49966_();
         LevelChunkSection[] sections = chunk.m_7103_();
-        for (int y = FakeDetector.FLOOR; y <= SEA_TOP; y++) {
-            LevelChunkSection section = sections[chunk.m_151564_(y)];
-            for (int x = 0; x < 16; x++)
-                for (int z = 0; z < 16; z++)
-                    section.m_62986_(x, y & 15, z, y == FakeDetector.FLOOR ? sand : water);
-        }
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                TerrainBlend.Result<BlockState> column = TerrainBlend.column(x, z, samples);
+                BlockState ground = column.block() == null ? sand : column.block();
+                int top = Math.max(column.height(), SEA_TOP);
+                for (int y = FakeDetector.FLOOR; y <= top; y++) {
+                    BlockState state = y == FakeDetector.FLOOR ? marker : y <= column.height() ? ground : water;
+                    sections[chunk.m_151564_(y)].m_62986_(x, y & 15, z, state);
+                }
+            }
         for (LevelChunkSection section : sections) section.m_63018_();
         return chunk;
     }

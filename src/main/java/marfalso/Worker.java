@@ -53,6 +53,7 @@ final class Worker {
         List<int[]> offsets = List.of();
         Set<Long> done = new HashSet<>();
         int written = 0;
+        Sampler sampler = new Sampler(store);
         try {
             while (!stop && written < MAX_WRITES && !store.worldChanged()) {
                 LocalPlayer player = Minecraft.m_91087_().f_91074_;
@@ -61,6 +62,7 @@ final class Worker {
                 int cx = player.m_146902_().f_45578_, cz = player.m_146902_().f_45579_;
                 double yaw = player.m_146908_();
                 store.forget(); // un dato viejo en cache podria hacer pisar terreno recien explorado
+                sampler.forget();
                 int batch = 0, made = 0, failed = 0, reached = 0;
                 for (int[] o : offsets) {
                     if (batch >= Config.BATCH.get() || stop) break;
@@ -69,7 +71,7 @@ final class Worker {
                     if (!done.add(ChunkPos.m_45589_(x, z))) continue;
                     batch++;
                     reached = o[2];
-                    int outcome = fillOne(store, x, z);
+                    int outcome = fillOne(store, sampler, x, z);
                     if (outcome == 1) made++;
                     else if (outcome == -1) failed++;
                 }
@@ -99,12 +101,16 @@ final class Worker {
     private void sweep(DhStore store, List<int[]> offsets, int cx, int cz, boolean clear) {
         int checked = 0, changed = 0, failed = 0;
         String what = clear ? " borrados" : " generados";
+        Sampler sampler = new Sampler(store);
         try {
             for (int[] o : offsets) {
                 if (stop || changed >= MAX_WRITES || store.worldChanged()) break;
-                if (checked % 200 == 0) store.forget();
+                if (checked % 200 == 0) {
+                    store.forget();
+                    sampler.forget();
+                }
                 int x = cx + o[0], z = cz + o[1];
-                int outcome = clear ? clearOne(store, x, z) : fillOne(store, x, z);
+                int outcome = clear ? clearOne(store, x, z) : fillOne(store, sampler, x, z);
                 checked++;
                 if (outcome == 1) changed++;
                 else if (outcome == -1) failed++;
@@ -118,11 +124,11 @@ final class Worker {
     }
 
     /** 1 = genero, 0 = ya habia algo, -1 = DH fallo (no se escribe). */
-    private int fillOne(DhStore store, int x, int z) throws InterruptedException {
+    private int fillOne(DhStore store, Sampler sampler, int x, int z) throws InterruptedException {
         List<Layer<BlockState>> column = store.read(x, z);
         if (column == null) return -1;
         if (FakeDetector.classify(column) != Column.EMPTY) return 0;
-        return store.write(ChunkFactory.sea(store.world, x, z)) ? 1 : -1;
+        return store.write(ChunkFactory.terrain(store.world, x, z, sampler.around(x, z))) ? 1 : -1;
     }
 
     /** Reemplaza lo falso por un chunk vacio. 1 = borrado, 0 = no era falso, -1 = DH fallo. */

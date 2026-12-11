@@ -12,6 +12,7 @@ public class CoreTest {
         ring();
         cone();
         detector();
+        blend();
         System.out.println("OK");
     }
 
@@ -48,6 +49,23 @@ public class CoreTest {
         check(FakeDetector.classify(List.of(layer(SPONGE, 48, 49), layer(OTHER, 49, 90))) == Column.FAKE, "marcador");
         check(FakeDetector.classify(List.of(layer(OTHER, -64, 48), layer(SPONGE, 48, 49))) == Column.REAL,
             "esponja sobre roca es real");
+    }
+
+    private static TerrainBlend.Sample<String> sample(int x, int z, int height, String block) {
+        return new TerrainBlend.Sample<>(x, z, height, block);
+    }
+
+    private static void blend() {
+        TerrainBlend.Result<String> none = TerrainBlend.column(0, 0, List.<TerrainBlend.Sample<String>>of());
+        check(none.height() == 48 && none.block() == null, "sin muestras es mar");
+        int near = TerrainBlend.column(0, 0, List.of(sample(-8, 0, 100, "grass"))).height();
+        check(near >= 98 && near <= 100, "pegada a la muestra: " + near);
+        check(TerrainBlend.column(0, 0, List.of(sample(-384, 0, 100, "grass"))).height() == 48, "lejos es fondo");
+        int mid = TerrainBlend.column(8, 8, List.of(sample(-8, 8, 100, "a"), sample(24, 8, 70, "b"))).height();
+        check(mid > 75 && mid < 95, "intermedia: " + mid);
+        check(TerrainBlend.column(15, 8, List.of(sample(-8, 8, 100, "a"), sample(24, 8, 70, "b"))).block().equals("b"),
+            "bloque de la mas cercana");
+        check(TerrainBlend.column(0, 0, List.of(sample(-8, 0, 400, "a"))).height() <= 319, "tope del mundo");
     }
 
     private static void check(boolean ok, String what) {
