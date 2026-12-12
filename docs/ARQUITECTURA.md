@@ -80,8 +80,8 @@ Worker.follow (hilo propio, en bucle)
 - **PIT** (mutación) apunta solo a `marfalso.core.*`.
 
 ## Riesgos conocidos (sin comprobar en el juego)
-Están en [`PENDIENTES.md`](../PENDIENTES.md): que DH conserve la esponja marcadora, que el terreno real reemplace al
-falso al visitar la zona, y el acantilado blanco junto al agua.
+Están en [`PENDIENTES.md`](../PENDIENTES.md): que DH conserve la esponja marcadora y el
+acantilado blanco junto al agua.
 
 ## Metadatos del mod (`mods.toml`)
 - **Solo cliente:** `displayTest="IGNORE_SERVER_VERSION"` (el servidor puede no tenerlo), todas las dependencias con
