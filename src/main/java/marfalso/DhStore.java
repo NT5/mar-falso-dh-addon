@@ -68,7 +68,7 @@ final class DhStore {
 
     boolean write(LevelChunk chunk) throws InterruptedException {
         boolean ok = DhApi.Delayed.terrainRepo.overwriteChunkDataAsync(level, new Object[] {chunk, world}).success;
-        Thread.sleep(Config.PAUSE_MS.get()); // no saturar la cola de DH
+        Thread.sleep(MarFalsoConfig.INSTANCE.pausa.get()); // no saturar la cola de DH
         return ok;
     }
 }

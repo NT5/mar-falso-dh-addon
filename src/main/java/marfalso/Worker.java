@@ -6,6 +6,7 @@ import java.util.Set;
 import marfalso.core.Column;
 import marfalso.core.FakeDetector;
 import marfalso.core.Layer;
+import marfalso.core.Limits;
 import marfalso.core.Ring;
 import marfalso.core.ViewCone;
 import net.minecraft.client.Minecraft;
@@ -16,8 +17,6 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Una sola pasada a la vez, en segundo plano. */
 final class Worker {
     private static final int MAX_WRITES = 60000; // tope por pasada, para no llenar el disco sin querer
-    // dentro de MIN_RADIUS el servidor manda el terreno real: ahi no se escribe nunca
-    private static final int MIN_RADIUS = 14;
 
     private Thread thread;
     private volatile boolean stop;
@@ -58,14 +57,14 @@ final class Worker {
             while (!stop && written < MAX_WRITES && !store.worldChanged()) {
                 LocalPlayer player = Minecraft.m_91087_().f_91074_;
                 if (player == null) break;
-                if (radius != Config.RADIUS.get()) offsets = Ring.offsets(MIN_RADIUS, radius = Config.RADIUS.get());
+                if (radius != MarFalsoConfig.INSTANCE.radio.get()) offsets = Ring.offsets(Limits.SAFE_RADIUS, radius = MarFalsoConfig.INSTANCE.radio.get());
                 int cx = player.m_146902_().f_45578_, cz = player.m_146902_().f_45579_;
                 double yaw = player.m_146908_();
                 store.forget(); // un dato viejo en cache podria hacer pisar terreno recien explorado
                 sampler.forget();
                 int batch = 0, made = 0, failed = 0, reached = 0;
                 for (int[] o : offsets) {
-                    if (batch >= Config.BATCH.get() || stop) break;
+                    if (batch >= MarFalsoConfig.INSTANCE.lote.get() || stop) break;
                     if (!ViewCone.visible(o[0], o[1], yaw)) continue;
                     int x = cx + o[0], z = cz + o[1];
                     if (!done.add(ChunkPos.m_45589_(x, z))) continue;
@@ -77,7 +76,7 @@ final class Worker {
                 }
                 written += made;
                 if (batch == 0) Thread.sleep(500);
-                else if (Config.VERBOSE.get()) Chat.show("auto: +" + made + " (total " + written + "), revisados "
+                else if (MarFalsoConfig.INSTANCE.verbose.get()) Chat.show("auto: +" + made + " (total " + written + "), revisados "
                     + done.size() + ", a " + (int) Math.sqrt(reached) + "/" + radius + " chunks, fallos " + failed, true);
             }
             Chat.say("Modo automatico detenido. Chunks generados: " + written);
@@ -93,7 +92,7 @@ final class Worker {
         LocalPlayer player = Minecraft.m_91087_().f_91074_;
         int cx = player.m_146902_().f_45578_, cz = player.m_146902_().f_45579_;
         // al limpiar se puede ir hasta el jugador: solo se toca lo que se reconoce como falso
-        List<int[]> offsets = Ring.offsets(clear ? 0 : MIN_RADIUS, radius);
+        List<int[]> offsets = Ring.offsets(clear ? 0 : Limits.SAFE_RADIUS, radius);
         Chat.say((clear ? "Limpiando " : "Revisando ") + offsets.size() + " chunks en segundo plano...");
         run(() -> sweep(store, offsets, cx, cz, clear));
     }
@@ -114,7 +113,7 @@ final class Worker {
                 checked++;
                 if (outcome == 1) changed++;
                 else if (outcome == -1) failed++;
-                if (checked % 500 == 0) Chat.show(checked + " revisados, " + changed + what, !Config.VERBOSE.get());
+                if (checked % 500 == 0) Chat.show(checked + " revisados, " + changed + what, !MarFalsoConfig.INSTANCE.verbose.get());
             }
             Chat.say("Listo. " + changed + what + ", " + checked + " revisados, fallos: " + failed);
         } catch (Throwable e) {
