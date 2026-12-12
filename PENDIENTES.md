@@ -14,7 +14,7 @@ No borrar `respaldo-DH-marfalso`: es la base limpia (`scripts\install.ps1 -Resta
 
 ## Modo SEMILLA (todo sin verificar en el juego)
 - [x] 0.5.1 en el juego (2026-12-12), radio 256, GRUESA, 8 hilos, `pausa = 0`: `leer` 1.89 ms/chunk (0.5.0: 5.93) y unos 2486 chunks/s (0.5.0: 1207). Una pasada de cada version.
-- [ ] 0.5.1: mirar en el juego que no quede terreno falso sobre terreno real.
+- [x] 0.5.1: el terreno real reemplaza al falso al acercarse (comprobado en el juego el 2026-12-12).
 - [ ] Con Terralith y BOP, `SeedWorldgen` arma el generador y las alturas y biomas se parecen a los del servidor.
 - [ ] TerraBlender mete los biomas de BOP en el cliente. Lithostitched no se aplica: si se nota, plan C del diseño.
 - [ ] El diálogo de semilla abre al entrar sin semilla, y `/marfalso semilla` lo reabre.
