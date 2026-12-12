@@ -55,11 +55,11 @@ final class Worker {
         Sampler sampler = new Sampler(store);
         try {
             while (!stop && written < MAX_WRITES && !store.worldChanged()) {
-                LocalPlayer player = Minecraft.m_91087_().f_91074_;
+                LocalPlayer player = Minecraft.getInstance().player;
                 if (player == null) break;
                 if (radius != MarFalsoConfig.INSTANCE.radio.get()) offsets = Ring.offsets(Limits.SAFE_RADIUS, radius = MarFalsoConfig.INSTANCE.radio.get());
-                int cx = player.m_146902_().f_45578_, cz = player.m_146902_().f_45579_;
-                double yaw = player.m_146908_();
+                int cx = player.chunkPosition().x, cz = player.chunkPosition().z;
+                double yaw = player.getYRot();
                 store.forget(); // un dato viejo en cache podria hacer pisar terreno recien explorado
                 sampler.forget();
                 int batch = 0, made = 0, failed = 0, reached = 0;
@@ -67,7 +67,7 @@ final class Worker {
                     if (batch >= MarFalsoConfig.INSTANCE.lote.get() || stop) break;
                     if (!ViewCone.visible(o[0], o[1], yaw)) continue;
                     int x = cx + o[0], z = cz + o[1];
-                    if (!done.add(ChunkPos.m_45589_(x, z))) continue;
+                    if (!done.add(ChunkPos.asLong(x, z))) continue;
                     batch++;
                     reached = o[2];
                     int outcome = fillOne(store, sampler, x, z);
@@ -89,8 +89,8 @@ final class Worker {
     void pass(int radius, boolean clear) {
         DhStore store = open();
         if (store == null) return;
-        LocalPlayer player = Minecraft.m_91087_().f_91074_;
-        int cx = player.m_146902_().f_45578_, cz = player.m_146902_().f_45579_;
+        LocalPlayer player = Minecraft.getInstance().player;
+        int cx = player.chunkPosition().x, cz = player.chunkPosition().z;
         // al limpiar se puede ir hasta el jugador: solo se toca lo que se reconoce como falso
         List<int[]> offsets = Ring.offsets(clear ? 0 : Limits.SAFE_RADIUS, radius);
         Chat.say((clear ? "Limpiando " : "Revisando ") + offsets.size() + " chunks en segundo plano...");

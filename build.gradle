@@ -1,0 +1,59 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'info.solidsoft.pitest' version '1.15.0'
+}
+
+version = mod_version
+group = 'marfalso'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+}
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    compileOnly "maven.modrinth:distanthorizons:${distant_horizons_version}"
+    compileOnly "maven.modrinth:fzzy-config:${fzzy_config_version}"
+    compileOnly "maven.modrinth:kotlin-for-forge:${kotlin_for_forge_version}"
+
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    inputs.property 'mod_version', mod_version
+    filesMatching('META-INF/mods.toml') { expand 'mod_version': mod_version }
+}
+
+// el juego corre con nombres ofuscados: el jar que se instala es el reobfuscado
+jar.finalizedBy('reobfJar')
+
+test {
+    useJUnitPlatform()
+}
+
+// pruebas de mutacion del nucleo (puro, sin Minecraft): ./gradlew pitest
+pitest {
+    pitestVersion = '1.15.8'
+    junit5PluginVersion = '1.2.1'
+    targetClasses = ['marfalso.core.*']
+    targetTests = ['marfalso.core.*']
+    mutators = ['STRONGER']
+    outputFormats = ['HTML', 'XML']
+    timestampedReports = false
+    mutationThreshold = 90
+}

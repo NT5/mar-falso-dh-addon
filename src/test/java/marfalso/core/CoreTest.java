@@ -5,19 +5,15 @@ import static marfalso.core.Layer.Kind.SAND;
 import static marfalso.core.Layer.Kind.SPONGE;
 import static marfalso.core.Layer.Kind.WATER;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.util.List;
+import org.junit.jupiter.api.Test;
 
-public class CoreTest {
-    public static void main(String[] args) {
-        ring();
-        cone();
-        detector();
-        blend();
-        limits();
-        System.out.println("OK");
-    }
+class CoreTest {
 
-    private static void ring() {
+    @Test
+    void ring() {
         List<int[]> r = Ring.offsets(2, 4);
         int last = 0;
         for (int[] o : r) {
@@ -28,7 +24,8 @@ public class CoreTest {
         check(r.size() == 40, "tamano del anillo " + r.size());
     }
 
-    private static void cone() {
+    @Test
+    void cone() {
         // yaw 0 mira a +Z (convencion de Minecraft)
         check(ViewCone.visible(0, 10, 0), "al frente");
         check(!ViewCone.visible(0, -10, 0), "detras");
@@ -44,7 +41,8 @@ public class CoreTest {
         return new Layer<>(kind, bottom, top, kind.name());
     }
 
-    private static void detector() {
+    @Test
+    void detector() {
         check(FakeDetector.classify(List.of()) == Column.EMPTY, "vacio");
         check(FakeDetector.classify(List.of(layer(SAND, 48, 49), layer(WATER, 49, 63))) == Column.FAKE, "mar viejo");
         check(FakeDetector.classify(List.of(layer(OTHER, -64, 40), layer(SAND, 40, 49), layer(WATER, 49, 63)))
@@ -62,7 +60,8 @@ public class CoreTest {
         return new TerrainBlend.Sample<>(x, z, height, block);
     }
 
-    private static void blend() {
+    @Test
+    void blend() {
         TerrainBlend.Result<String> none = TerrainBlend.column(0, 0, List.<TerrainBlend.Sample<String>>of());
         check(none.height() == 48 && none.block() == null, "sin muestras es mar");
         int near = TerrainBlend.column(0, 0, List.of(sample(-8, 0, 100, "grass"))).height();
@@ -87,7 +86,8 @@ public class CoreTest {
         check(TerrainBlend.column(0, 0, List.of(sample(-576, 0, 30, "a"))).height() == 48, "muestra bajo el fondo");
     }
 
-    private static void limits() {
+    @Test
+    void limits() {
         // radio minimo de la config: siempre queda un anillo que rellenar fuera de la zona que manda el servidor
         check(Ring.offsets(Limits.SAFE_RADIUS, Limits.RADIUS_MIN).size() == 188, "anillo con el radio minimo");
         check(Limits.RADIUS_MAX == 256 && Limits.RADIUS_DEFAULT == Limits.RADIUS_MAX, "alcance por defecto: todo");
@@ -104,6 +104,6 @@ public class CoreTest {
     }
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new AssertionError(what);
+        assertTrue(ok, what);
     }
 }

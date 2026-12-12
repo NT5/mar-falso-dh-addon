@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="MIT"
 [[mods]]
 modId="marfalso"
-version="0.1"
+version="${mod_version}"
 displayName="Mar Falso (prueba)"
 displayTest="IGNORE_ALL_VERSION"
 

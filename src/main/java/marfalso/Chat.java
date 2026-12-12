@@ -9,9 +9,9 @@ final class Chat {
     /** actionBar: linea sobre la barra de objetos, no llena el chat. */
     static void show(String text, boolean actionBar) {
         System.out.println("[marfalso] " + text);
-        Minecraft mc = Minecraft.m_91087_();
+        Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
-            if (mc.f_91074_ != null) mc.f_91074_.m_5661_(Component.m_237113_("[MarFalso] " + text), actionBar);
+            if (mc.player != null) mc.player.displayClientMessage(Component.literal("[MarFalso] " + text), actionBar);
         });
     }
 

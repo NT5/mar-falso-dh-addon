@@ -46,7 +46,7 @@ final class Sampler {
 
     /** Capa solida mas alta de un chunk real (bajo el agua, el lecho). */
     private Optional<Layer<BlockState>> surface(int x, int z) {
-        return seen.computeIfAbsent(ChunkPos.m_45589_(x, z), key -> {
+        return seen.computeIfAbsent(ChunkPos.asLong(x, z), key -> {
             List<Layer<BlockState>> column = store.read(x, z);
             if (column == null || FakeDetector.classify(column) != Column.REAL) return Optional.empty();
             Layer<BlockState> best = null;

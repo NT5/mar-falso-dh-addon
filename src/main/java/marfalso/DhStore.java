@@ -28,7 +28,7 @@ final class DhStore {
 
     /** null si no es el Overworld o DH no esta cargado. */
     static DhStore overworld() {
-        ClientLevel world = Minecraft.m_91087_().f_91073_;
+        ClientLevel world = Minecraft.getInstance().level;
         for (IDhApiLevelWrapper w : DhApi.Delayed.worldProxy.getAllLoadedLevelWrappers()) {
             if (w.getWrappedMcObject() == world && w.getDimensionName().contains("overworld")) return new DhStore(world, w);
         }
@@ -36,7 +36,7 @@ final class DhStore {
     }
 
     boolean worldChanged() {
-        return Minecraft.m_91087_().f_91073_ != world;
+        return Minecraft.getInstance().level != world;
     }
 
     void forget() {
@@ -59,10 +59,10 @@ final class DhStore {
     }
 
     private static Layer.Kind kind(BlockState state) {
-        Block block = state.m_60734_();
-        if (block == Blocks.f_49990_) return Layer.Kind.WATER;
-        if (block == Blocks.f_49992_) return Layer.Kind.SAND;
-        if (block == Blocks.f_50056_) return Layer.Kind.SPONGE;
+        Block block = state.getBlock();
+        if (block == Blocks.WATER) return Layer.Kind.WATER;
+        if (block == Blocks.SAND) return Layer.Kind.SAND;
+        if (block == Blocks.SPONGE) return Layer.Kind.SPONGE;
         return Layer.Kind.OTHER;
     }
 

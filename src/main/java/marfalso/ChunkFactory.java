@@ -23,9 +23,9 @@ final class ChunkFactory {
     /** Sin muestras sale mar. La capa de esponja del fondo marca el chunk como inventado. */
     static LevelChunk terrain(ClientLevel world, int cx, int cz, List<TerrainBlend.Sample<BlockState>> samples) {
         LevelChunk chunk = empty(world, cx, cz);
-        BlockState water = Blocks.f_49990_.m_49966_(), sand = Blocks.f_49992_.m_49966_(),
-            marker = Blocks.f_50056_.m_49966_();
-        LevelChunkSection[] sections = chunk.m_7103_();
+        BlockState water = Blocks.WATER.defaultBlockState(), sand = Blocks.SAND.defaultBlockState(),
+            marker = Blocks.SPONGE.defaultBlockState();
+        LevelChunkSection[] sections = chunk.getSections();
         for (int x = 0; x < 16; x++)
             for (int z = 0; z < 16; z++) {
                 TerrainBlend.Result<BlockState> column = TerrainBlend.column(x, z, samples);
@@ -33,10 +33,10 @@ final class ChunkFactory {
                 int top = Math.max(column.height(), SEA_TOP);
                 for (int y = FakeDetector.FLOOR; y <= top; y++) {
                     BlockState state = y == FakeDetector.FLOOR ? marker : y <= column.height() ? ground : water;
-                    sections[chunk.m_151564_(y)].m_62986_(x, y & 15, z, state);
+                    sections[chunk.getSectionIndex(y)].setBlockState(x, y & 15, z, state);
                 }
             }
-        for (LevelChunkSection section : sections) section.m_63018_();
+        for (LevelChunkSection section : sections) section.recalcBlockCounts();
         return chunk;
     }
 }
