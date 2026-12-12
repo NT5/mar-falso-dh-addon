@@ -129,3 +129,20 @@ Resultado:    <confirmada | descartada, con la salida>
 Cambio:       <el mínimo> + <prueba que lo protege>
 Verificación: <misma reproducción + gradlew build pitest>
 ```
+
+## 9. Modo automático que "se para solo" o "no arranca"
+
+Primero lee el mensaje de parada: dice la razón (`StopReason`). Luego:
+
+| Mensaje | Qué pasó | Qué comprobar |
+|---|---|---|
+| `Modo automatico detenido: lo detuviste con /marfalso parar` | `USER` | no se reinicia solo en esta sesión; `/marfalso auto` |
+| `... llego al tope de escrituras de una pasada` | `CAP`: 60000 chunks | normal en pasadas largas; `/marfalso auto` continúa (lo ya generado se salta) |
+| `... cambiaste de mundo o dimension` / `saliste del mundo` | `WORLD_CHANGED` / `NO_PLAYER` | con `automatico` activo reinicia solo al estar en el Overworld con DH |
+| `Error, me detengo: ...` | `ERROR` | no reinicia solo; la traza completa está en `latest.log` (primera línea de `marfalso.*`) |
+| `Modo automatico inactivo. Activalo en los ajustes...` | `automatico` apagado al entrar | actívalo en `/marfalso` o usa `/marfalso auto` |
+| `Inactivo: solo funciona en el Overworld con Distant Horizons cargado...` | pasaron 30 s sin DH listo en el Overworld | ¿otra dimensión? ¿DH desactivado o sin terminar de cargar? |
+
+**Con `hilos > 1`:** si aparecen fallos nuevos (`fallos` sube) o errores de DH que con 1 hilo no salían, la hipótesis
+es que la API de DH no tolera esas lecturas concurrentes. Confírmalo bajando `hilos` a 1 con el mismo escenario: si los
+fallos desaparecen, es concurrencia; si siguen, no lo es y la causa es otra (§7).

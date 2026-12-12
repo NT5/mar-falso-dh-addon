@@ -12,6 +12,7 @@ src/main/java/marfalso/
   MarFalsoConfig.java  opciones (Fzzy Config): radio, pausa, lote, verbose
   Commands.java        /marfalso ... (solo traduce comandos a llamadas a Worker)
   Worker.java          hilo en segundo plano: recorre chunks, decide, escribe. Modo auto y pasadas manuales
+  AutoStarter.java     supervisor: cada 2 s decide (con core/AutoPolicy) si arrancar solo el modo auto o avisar
   DhStore.java         lee y escribe en DH (API de Distant Horizons)
   Sampler.java         busca terreno real alrededor de un chunk vacio (8 direcciones)
   ChunkFactory.java    construye el LevelChunk que se le entrega a DH
@@ -22,6 +23,10 @@ src/main/java/marfalso/
     FakeDetector.java    distingue una columna vacia, inventada (FAKE) o real (REAL)
     TerrainBlend.java    altura y bloque de una columna a partir de muestras vecinas
     Limits.java          rangos de las opciones y radio seguro
+    BatchRunner.java     reparte un lote entre N hilos y espera (con Partition)
+    Partition.java       reparto por turnos de una lista en N partes
+    StopReason.java      por que paro el modo auto y si puede reiniciarse solo
+    AutoPolicy.java      decide: nada, arrancar, avisar inactivo o avisar sin DH
     Layer.java, Column.java   tipos de datos
 src/test/java/marfalso/core/   una clase de prueba por clase de core/
 ```
@@ -79,3 +84,20 @@ falso al visitar la zona, y el acantilado blanco junto al agua.
   La sintaxis de rango es la de Maven (`[a,b)` incluye `a`, excluye `b`).
 - **Icono:** `src/main/resources/marfalso.png` (128x128, mar con horizonte en damero y la esponja marcadora).
   `scripts/icono.ps1` lo regenera.
+
+## Hilos y modo automático al entrar
+- **Hilos (`hilos`, 1 a 8).** El hilo `marfalso` sigue eligiendo cada lote (para seguir la mirada). `BatchRunner`
+  reparte los chunks del lote por turnos entre N ranuras y espera a que todas terminen. Cada ranura tiene su propio
+  `Sampler` y su propia caché de DH (`DhStore.fork()`): no se comparte nada mutable entre hilos. `pausa` se aplica por hilo.
+  Una excepción en cualquier ranura frena a las demás y detiene la pasada con `StopReason.ERROR`.
+- **Por qué se detiene el modo automático** (`StopReason`, y el mensaje de parada lo dice):
+  | Razón | Cuándo | ¿Reinicia solo? |
+  |---|---|---|
+  | `USER` | `/marfalso parar` | no |
+  | `CAP` | 60000 escrituras en una pasada | no |
+  | `WORLD_CHANGED` | otro mundo, servidor o dimensión | sí, al volver al Overworld con DH |
+  | `NO_PLAYER` | el jugador deja de existir | sí |
+  | `ERROR` | excepción | no (repetiría el fallo) |
+- **Arranque automático (`automatico`).** `AutoStarter` cuenta ticks desde `LoggingIn`; cada 40 llama a
+  `AutoPolicy.decide(...)` y actúa: arrancar, o avisar **una vez por sesión** que está inactivo (con el motivo).
+  Espera hasta 30 s a que DH esté listo antes de avisar que no lo está.
