@@ -19,4 +19,4 @@ No borrar `respaldo-DH-marfalso`: es la base limpia (`scripts\install.ps1 -Resta
 - [ ] Cambiar `generacion` o la semilla borra solo lo falso y reinicia.
 - [ ] Lo escrito por versiones anteriores se limpia con `/marfalso limpiar <radio>`.
 - [ ] Rendimiento con `hilos` 1, 4 y 8.
-- [ ] 0.5.0: leer la linea "alturas: N/64 iguales al juego" y comparar `altura` ms en `verbose` con la 0.4.0.
+- [x] 0.5.0 en el juego (2026-12-12): 63/64 alturas iguales (diferencia 1), 0.82 ms contra 10.34 por columna; en GRUESA con 8 hilos y `pausa = 0`, unos 1165 chunks/s (0.4.0 con `pausa = 5`: 330). Ahora domina leer DH.
