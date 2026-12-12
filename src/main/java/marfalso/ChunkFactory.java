@@ -24,20 +24,28 @@ final class ChunkFactory {
     static LevelChunk terrain(ClientLevel world, int cx, int cz, List<TerrainBlend.Sample<BlockState>> samples,
                               double maxSink) {
         LevelChunk chunk = empty(world, cx, cz);
-        BlockState water = Blocks.WATER.defaultBlockState(), sand = Blocks.SAND.defaultBlockState(),
-            marker = Blocks.SPONGE.defaultBlockState();
-        LevelChunkSection[] sections = chunk.getSections();
+        BlockState sand = Blocks.SAND.defaultBlockState(), marker = Blocks.SPONGE.defaultBlockState();
         for (int x = 0; x < 16; x++)
             for (int z = 0; z < 16; z++) {
                 TerrainBlend.Result<BlockState> column = TerrainBlend.column(x, z, samples, maxSink);
-                BlockState ground = column.block() == null ? sand : column.block();
-                int top = Math.max(column.height(), SEA_TOP);
-                for (int y = FakeDetector.FLOOR; y <= top; y++) {
-                    BlockState state = y == FakeDetector.FLOOR ? marker : y <= column.height() ? ground : water;
-                    sections[chunk.getSectionIndex(y)].setBlockState(x, y & 15, z, state);
-                }
+                fill(chunk, x, z, column.height(), column.block() == null ? sand : column.block(), marker);
             }
-        for (LevelChunkSection section : sections) section.recalcBlockCounts();
+        finish(chunk);
         return chunk;
+    }
+
+    /** Marcador en el fondo, suelo hasta height y agua hasta el nivel del mar. */
+    static void fill(LevelChunk chunk, int x, int z, int height, BlockState ground, BlockState marker) {
+        BlockState water = Blocks.WATER.defaultBlockState();
+        LevelChunkSection[] sections = chunk.getSections();
+        int top = Math.max(height, SEA_TOP);
+        for (int y = FakeDetector.FLOOR; y <= top; y++) {
+            BlockState state = y == FakeDetector.FLOOR ? marker : y <= height ? ground : water;
+            sections[chunk.getSectionIndex(y)].setBlockState(x, y & 15, z, state);
+        }
+    }
+
+    static void finish(LevelChunk chunk) {
+        for (LevelChunkSection section : chunk.getSections()) section.recalcBlockCounts();
     }
 }

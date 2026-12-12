@@ -17,14 +17,19 @@ Requisitos en el juego: Forge 47.x (1.20.1), Distant Horizons 3.4, [Fzzy Config]
 | `/marfalso parar` | detiene la pasada en curso |
 | `/marfalso <radio>` | revisa y genera en ese radio (en chunks, 1 a 256) |
 | `/marfalso limpiar <radio>` | borra lo que inventó el mod; nunca toca terreno real |
+| `/marfalso semilla [texto]` | fija la semilla del servidor (sin texto, abre el diálogo) |
 
-Ajustes (`config/marfalso.toml`, se editan desde la pantalla): `radio`, `pausa`, `lote`, `hilos`, `automatico`, `terrenoAlto`, `verbose`.
+Ajustes (`config/marfalso.toml`, se editan desde la pantalla): `radio`, `pausa`, `lote`, `hilos`, `automatico`, `terrenoAlto`, `verbose`, `generacion`.
 - `hilos` (1 a 8, por defecto 1): reparte cada lote entre varios hilos. `pausa` se aplica **por hilo**: con 4 hilos se escribe
   unas 4 veces más rápido, así que sube `pausa` si hay tirones o DH se satura.
 - `automatico`: arranca el modo automático solo al estar en el Overworld con Distant Horizons listo. Si está apagado,
   al entrar a un servidor el mod avisa una vez de que está inactivo.
 - `terrenoAlto` (apagado por defecto): el terreno falso lejano se hunde como mucho un 30 % hacia el mar en vez de llegar al
   fondo. Reduce el salto de altura al llegar el chunk real, pero puede dar montañas de más. Solo afecta a chunks nuevos.
+- `generacion` (`MEZCLA` por defecto): `SEMILLA` (experimental) calcula el terreno lejano desde la semilla del servidor,
+  que se pide al entrar. Solo multijugador; sin cuevas, estructuras ni vegetación. Al cambiar de modo o de semilla se
+  borra lo inventado antes.
+
 Si hay tirones, sube `pausa` o baja `lote`.
 
 ## Desarrollar

@@ -9,13 +9,17 @@ y se los entrega a DH para que los dibuje.
 ```
 src/main/java/marfalso/
   MarFalso.java        arranque del mod: registra config, comandos y el "tick" que abre la pantalla
-  MarFalsoConfig.java  opciones (Fzzy Config): radio, pausa, lote, hilos, automatico, terrenoAlto, verbose
+  MarFalsoConfig.java  opciones (Fzzy Config): radio, pausa, lote, hilos, automatico, terrenoAlto, verbose, generacion
   Commands.java        /marfalso ... (solo traduce comandos a llamadas a Worker)
   Worker.java          hilo en segundo plano: recorre chunks, decide, escribe. Modo auto y pasadas manuales
   AutoStarter.java     supervisor: cada 2 s decide (con core/AutoPolicy) si arrancar solo el modo auto o avisar
   DhStore.java         lee y escribe en DH (API de Distant Horizons)
   Sampler.java         busca terreno real alrededor de un chunk vacio (8 direcciones)
   ChunkFactory.java    construye el LevelChunk que se le entrega a DH
+  SeedWorldgen.java    arma el worldgen desde los jars y da altura y bioma (modo SEMILLA)
+  SeedTerrain.java     LevelChunk a partir de la semilla
+  SeedStore.java       semilla y registro de chunks por servidor (config/marfalso/)
+  SeedScreen.java      dialogo que pide la semilla
   Chat.java            mensajes al jugador y a la consola
   core/                logica pura, SIN Minecraft: se prueba con JUnit
     Ring.java            chunks entre dos radios, ordenados del mas cercano al mas lejano
@@ -27,6 +31,8 @@ src/main/java/marfalso/
     Partition.java       reparto por turnos de una lista en N partes
     StopReason.java      por que paro el modo auto y si puede reiniciarse solo
     AutoPolicy.java      decide: nada, arrancar, avisar inactivo o avisar sin DH
+    SeedText, GenMode, SeedBlend, Bilinear, Surface, ServerKey   modo SEMILLA
+    Ledger, Regen        registro de lo escrito y cuando hay que borrarlo
     Layer.java, Column.java   tipos de datos
 src/test/java/marfalso/core/   una clase de prueba por clase de core/
 ```
@@ -101,3 +107,16 @@ falso al visitar la zona, y el acantilado blanco junto al agua.
 - **Arranque automático (`automatico`).** `AutoStarter` cuenta ticks desde `LoggingIn`; cada 40 llama a
   `AutoPolicy.decide(...)` y actúa: arrancar, o avisar **una vez por sesión** que está inactivo (con el motivo).
   Espera hasta 30 s a que DH esté listo antes de avisar que no lo está.
+
+## Modo SEMILLA (experimental, `generacion = SEMILLA`)
+- **Worldgen.** `SeedWorldgen` carga los registros desde el paquete vanilla más los jars de todos los mods, toma el
+  Overworld (`dimension/overworld.json` si algún mod lo trae, como Terralith; si no, el preset `normal`) y arma un
+  `RandomState` con la semilla. Si TerraBlender está instalado se le llama a mano (`LevelUtils.initializeBiomes`),
+  porque en el juego solo lo hace al arrancar un servidor. Los modificadores de Lithostitched **no** se aplican.
+- **Chunk.** Altura en una rejilla de 4 bloques (`SeedBlend` la funde con el terreno real vecino, `Bilinear` rellena);
+  bioma y bloque de superficie por celda de 4x4 (`Surface`). El marcador es esponja mojada en y=48.
+- **Registro y limpieza.** Cada chunk escrito se anota por servidor (`Ledger`). Si cambia el modo o la semilla
+  (`Regen`), la siguiente pasada borra primero lo anotado que siga siendo falso. En un mundo local no se guarda.
+- Al rellenar, lo inventado por el otro modo (según el marcador) se reemplaza aunque no esté anotado. Con el mismo
+  marcador y otra semilla solo se puede limpiar lo que está en el registro.
+- Un cambio de ajustes detiene el modo automático (`SETTINGS_CHANGED`); vuelve solo si `automatico` está encendido.

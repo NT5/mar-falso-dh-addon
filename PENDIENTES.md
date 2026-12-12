@@ -11,3 +11,11 @@ Estado: modo automático y terreno continuado funcionando en el juego (20077 chu
 - [ ] Borrar cuando ya no sirvan: en la instancia, `respaldo-DH-antes-de-restaurar` y el shader `PRUEBA-niebla-huecos`.
 
 No borrar `respaldo-DH-marfalso`: es la base limpia (`scripts\install.ps1 -Restaurar`).
+
+## Modo SEMILLA (todo sin verificar en el juego)
+- [ ] Con Terralith y BOP, `SeedWorldgen` arma el generador y las alturas y biomas se parecen a los del servidor.
+- [ ] TerraBlender mete los biomas de BOP en el cliente. Lithostitched no se aplica: si se nota, plan C del diseño.
+- [ ] El diálogo de semilla abre al entrar sin semilla, y `/marfalso semilla` lo reabre.
+- [ ] Cambiar `generacion` o la semilla borra solo lo falso y reinicia.
+- [ ] Lo escrito por versiones anteriores se limpia con `/marfalso limpiar <radio>`.
+- [ ] Rendimiento con `hilos` 1, 4 y 8.

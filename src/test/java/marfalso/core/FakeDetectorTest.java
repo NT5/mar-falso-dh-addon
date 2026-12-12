@@ -4,7 +4,9 @@ import static marfalso.core.Layer.Kind.OTHER;
 import static marfalso.core.Layer.Kind.SAND;
 import static marfalso.core.Layer.Kind.SPONGE;
 import static marfalso.core.Layer.Kind.WATER;
+import static marfalso.core.Layer.Kind.WET_SPONGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -50,6 +52,12 @@ class FakeDetectorTest {
     }
 
     @Test
+    @DisplayName("la esponja mojada en el fondo (modo semilla) tambien marca el chunk como falso")
+    void wetSpongeAtTheFloorMarksFake() {
+        assertEquals(Column.FAKE, classify(layer(WET_SPONGE, 48, 49), layer(OTHER, 49, 90)));
+    }
+
+    @Test
     @DisplayName("el orden de las capas no importa: de arriba abajo el marcador del fondo tambien se encuentra")
     void layerOrderDoesNotMatter() {
         assertEquals(Column.FAKE, classify(layer(OTHER, 60, 90), layer(SPONGE, 48, 49)));
@@ -71,5 +79,20 @@ class FakeDetectorTest {
     @DisplayName("39 ya no es falso")
     void floorToleranceLowerEdge() {
         assertEquals(Column.REAL, classify(layer(SAND, 39, 49), layer(WATER, 49, 63)));
+    }
+
+    @Test
+    @DisplayName("el marcador dice que modo invento la columna; el mar viejo sin marcador es de mezcla")
+    void madeBy() {
+        assertEquals(GenMode.MEZCLA, FakeDetector.madeBy(List.of(layer(SPONGE, 48, 49), layer(OTHER, 49, 90))));
+        assertEquals(GenMode.SEMILLA, FakeDetector.madeBy(List.of(layer(OTHER, 49, 90), layer(WET_SPONGE, 48, 49))));
+        assertEquals(GenMode.MEZCLA, FakeDetector.madeBy(List.of(layer(SAND, 48, 49), layer(WATER, 49, 63))));
+    }
+
+    @Test
+    @DisplayName("lo real y lo vacio no los invento ningun modo")
+    void madeByNobody() {
+        assertNull(FakeDetector.madeBy(List.of()));
+        assertNull(FakeDetector.madeBy(List.of(layer(OTHER, -64, 48), layer(WET_SPONGE, 48, 49))));
     }
 }

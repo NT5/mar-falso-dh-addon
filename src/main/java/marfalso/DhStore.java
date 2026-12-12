@@ -79,6 +79,7 @@ final class DhStore {
         if (block == Blocks.WATER) return Layer.Kind.WATER;
         if (block == Blocks.SAND) return Layer.Kind.SAND;
         if (block == Blocks.SPONGE) return Layer.Kind.SPONGE;
+        if (block == Blocks.WET_SPONGE) return Layer.Kind.WET_SPONGE;
         return Layer.Kind.OTHER;
     }
 

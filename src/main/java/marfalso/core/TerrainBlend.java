@@ -5,7 +5,7 @@ import java.util.List;
 /** Altura de una columna inventada a partir del terreno real que la rodea. */
 public final class TerrainBlend {
     public static final int REACH_CHUNKS = 24;
-    private static final int MAX_HEIGHT = 319;
+    public static final int MAX_HEIGHT = 319;
     private static final double LIMITED_SINK = 0.3;
 
     private TerrainBlend() {}

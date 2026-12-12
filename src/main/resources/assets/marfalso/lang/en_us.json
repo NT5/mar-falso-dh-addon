@@ -14,5 +14,7 @@
   "marfalso.marfalso.terrenoAlto": "Terreno alto",
   "marfalso.marfalso.terrenoAlto.desc": "Encendido: el terreno falso lejano se hunde como mucho un 30 % hacia el mar. Menos salto de altura al llegar el chunk real, pero puede dar montanas de mas. Solo afecta a chunks nuevos.",
   "marfalso.marfalso.verbose": "Detallado",
-  "marfalso.marfalso.verbose.desc": "Muestra en el chat el avance del modo automatico: chunks nuevos, revisados, fallos e hilos."
+  "marfalso.marfalso.verbose.desc": "Muestra en el chat el avance del modo automatico: chunks nuevos, revisados, fallos e hilos.",
+  "marfalso.marfalso.generacion": "Generacion",
+  "marfalso.marfalso.generacion.desc": "MEZCLA continua el terreno real vecino. SEMILLA (experimental, solo multijugador) lo calcula desde la semilla del servidor. Al cambiar se borra lo inventado en el otro modo."
 }

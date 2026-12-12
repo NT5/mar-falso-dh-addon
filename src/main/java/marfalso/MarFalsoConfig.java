@@ -1,11 +1,13 @@
 package marfalso;
 
+import marfalso.core.GenMode;
 import marfalso.core.Limits;
 import me.fzzyhmstrs.fzzy_config.annotations.Comment;
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
 import me.fzzyhmstrs.fzzy_config.config.Config;
 import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedBoolean;
+import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedEnum;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt;
 import net.minecraft.resources.ResourceLocation;
 
@@ -33,6 +35,8 @@ public final class MarFalsoConfig extends Config {
     public ValidatedBoolean terrenoAlto = new ValidatedBoolean(false);
     @Comment("Muestra en el chat el avance del modo automatico.")
     public ValidatedBoolean verbose = new ValidatedBoolean(false);
+    @Comment("MEZCLA continua el terreno real; SEMILLA lo calcula desde la semilla del servidor (experimental).")
+    public ValidatedEnum<GenMode> generacion = new ValidatedEnum<>(GenMode.MEZCLA);
 
     static final MarFalsoConfig INSTANCE = ConfigApiJava.registerAndLoadConfig(MarFalsoConfig::new, RegisterType.CLIENT);
 

@@ -6,7 +6,8 @@ public enum StopReason {
     CAP("llego al tope de escrituras de una pasada", true),
     WORLD_CHANGED("cambiaste de mundo o dimension", true),
     NO_PLAYER("saliste del mundo", true),
-    ERROR("hubo un error (mira el log)", false);
+    ERROR("hubo un error (mira el log)", false),
+    SETTINGS_CHANGED("cambiaste el modo de generacion o la semilla", true);
 
     private final String text;
     private final boolean restartable;
