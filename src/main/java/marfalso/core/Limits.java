@@ -8,6 +8,7 @@ public final class Limits {
     public static final int RADIUS_MIN = 16, RADIUS_MAX = 256, RADIUS_DEFAULT = 256;
     public static final int PAUSE_MIN = 0, PAUSE_MAX = 200, PAUSE_DEFAULT = 5;
     public static final int BATCH_MIN = 20, BATCH_MAX = 2000, BATCH_DEFAULT = 200;
+    public static final int THREADS_MIN = 1, THREADS_MAX = 8, THREADS_DEFAULT = 1;
 
     private Limits() {}
 }

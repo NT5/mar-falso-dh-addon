@@ -41,6 +41,15 @@ class LimitsTest {
         assertTrue(inRange(Limits.BATCH_DEFAULT, Limits.BATCH_MIN, Limits.BATCH_MAX), "lote");
     }
 
+
+    @Test
+    @DisplayName("los hilos van de 1 a 8: con 0 no habria quien trabaje")
+    void threadsNeedAtLeastOne() {
+        assertTrue(Limits.THREADS_MIN >= 1);
+        assertTrue(inRange(Limits.THREADS_DEFAULT, Limits.THREADS_MIN, Limits.THREADS_MAX), "hilos por defecto");
+        assertEquals(1, Limits.THREADS_DEFAULT, "por defecto se comporta como antes: un hilo");
+    }
+
     private static boolean inRange(int value, int min, int max) {
         return min <= value && value <= max;
     }
