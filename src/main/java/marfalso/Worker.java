@@ -11,6 +11,7 @@ import marfalso.core.Layer;
 import marfalso.core.Limits;
 import marfalso.core.Ring;
 import marfalso.core.StopReason;
+import marfalso.core.TerrainBlend;
 import marfalso.core.ViewCone;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -184,7 +185,8 @@ final class Worker {
         List<Layer<BlockState>> column = store.read(x, z);
         if (column == null) return -1;
         if (FakeDetector.classify(column) != Column.EMPTY) return 0;
-        return store.write(ChunkFactory.terrain(store.world, x, z, sampler.around(x, z))) ? 1 : -1;
+        double sink = TerrainBlend.maxSink(MarFalsoConfig.INSTANCE.terrenoAlto.get());
+        return store.write(ChunkFactory.terrain(store.world, x, z, sampler.around(x, z), sink)) ? 1 : -1;
     }
 
     /** Reemplaza lo falso por un chunk vacio. 1 = borrado, 0 = no era falso, -1 = DH fallo. */

@@ -1,0 +1,18 @@
+{
+  "marfalso.marfalso": "Mar Falso",
+  "marfalso.marfalso.desc": "Inventa chunks lejanos que continuan el terreno real y se los entrega a Distant Horizons.",
+  "marfalso.marfalso.radio": "Radio",
+  "marfalso.marfalso.radio.desc": "Hasta donde se genera, en chunks (16 a 256, por defecto 256). Los primeros 14 chunks nunca se tocan: ahi manda el servidor.",
+  "marfalso.marfalso.pausa": "Pausa",
+  "marfalso.marfalso.pausa.desc": "Milisegundos de espera tras cada chunk escrito (0 a 200, por defecto 5). Se aplica por hilo. Subela si hay tirones o Distant Horizons se satura.",
+  "marfalso.marfalso.lote": "Lote",
+  "marfalso.marfalso.lote.desc": "Cuantos chunks se revisan por vuelta del modo automatico (20 a 2000, por defecto 200). Bajalo si hay tirones.",
+  "marfalso.marfalso.hilos": "Hilos",
+  "marfalso.marfalso.hilos.desc": "Hilos que reparten cada lote (1 a 8, por defecto 1). Con N hilos se escribe unas N veces mas rapido; sube la pausa si DH falla.",
+  "marfalso.marfalso.automatico": "Automatico",
+  "marfalso.marfalso.automatico.desc": "Arranca el modo automatico solo al entrar al Overworld con Distant Horizons listo. Si esta apagado, el mod avisa una vez de que esta inactivo.",
+  "marfalso.marfalso.terrenoAlto": "Terreno alto",
+  "marfalso.marfalso.terrenoAlto.desc": "Encendido: el terreno falso lejano se hunde como mucho un 30 % hacia el mar. Menos salto de altura al llegar el chunk real, pero puede dar montanas de mas. Solo afecta a chunks nuevos.",
+  "marfalso.marfalso.verbose": "Detallado",
+  "marfalso.marfalso.verbose.desc": "Muestra en el chat el avance del modo automatico: chunks nuevos, revisados, fallos e hilos."
+}

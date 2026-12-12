@@ -21,14 +21,15 @@ final class ChunkFactory {
     }
 
     /** Sin muestras sale mar. La capa de esponja del fondo marca el chunk como inventado. */
-    static LevelChunk terrain(ClientLevel world, int cx, int cz, List<TerrainBlend.Sample<BlockState>> samples) {
+    static LevelChunk terrain(ClientLevel world, int cx, int cz, List<TerrainBlend.Sample<BlockState>> samples,
+                              double maxSink) {
         LevelChunk chunk = empty(world, cx, cz);
         BlockState water = Blocks.WATER.defaultBlockState(), sand = Blocks.SAND.defaultBlockState(),
             marker = Blocks.SPONGE.defaultBlockState();
         LevelChunkSection[] sections = chunk.getSections();
         for (int x = 0; x < 16; x++)
             for (int z = 0; z < 16; z++) {
-                TerrainBlend.Result<BlockState> column = TerrainBlend.column(x, z, samples);
+                TerrainBlend.Result<BlockState> column = TerrainBlend.column(x, z, samples, maxSink);
                 BlockState ground = column.block() == null ? sand : column.block();
                 int top = Math.max(column.height(), SEA_TOP);
                 for (int y = FakeDetector.FLOOR; y <= top; y++) {

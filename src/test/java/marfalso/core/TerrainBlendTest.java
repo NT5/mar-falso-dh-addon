@@ -16,7 +16,12 @@ class TerrainBlendTest {
 
     @SafeVarargs
     private static TerrainBlend.Result<String> column(int x, int z, TerrainBlend.Sample<String>... samples) {
-        return TerrainBlend.column(x, z, List.of(samples));
+        return TerrainBlend.column(x, z, List.of(samples), TerrainBlend.maxSink(false));
+    }
+
+    @SafeVarargs
+    private static TerrainBlend.Result<String> limited(int x, int z, TerrainBlend.Sample<String>... samples) {
+        return TerrainBlend.column(x, z, List.of(samples), TerrainBlend.maxSink(true));
     }
 
     @Test
@@ -35,21 +40,40 @@ class TerrainBlendTest {
     }
 
     @Test
-    @DisplayName("a 384 bloques o mas (el alcance) el hundimiento se queda en el tope 0.3: 100 * 0.7 + 48 * 0.3 = 84.4")
-    void beyondReachSinkIsCapped() {
-        assertEquals(84, column(0, 0, sample(-384, 0, 100, "grass")).height());
+    @DisplayName("sin tope, a 384 bloques o mas (el alcance) no queda nada: fondo marino")
+    void beyondReachIsSeaFloor() {
+        assertEquals(48, column(0, 0, sample(-384, 0, 100, "grass")).height());
     }
 
     @Test
-    @DisplayName("a un cuarto del alcance (96 de 384) baja un cuarto: 100 * 0.75 + 48 * 0.25 = 87")
-    void quarterOfTheReach() {
-        assertEquals(87, column(0, 0, sample(-96, 0, 100, "a")).height());
+    @DisplayName("sin tope, a medio alcance (192 de 384) queda a medio camino del fondo: (100 + 48) / 2")
+    void halfwayThroughTheReach() {
+        assertEquals(74, column(0, 0, sample(-192, 0, 100, "a")).height());
     }
 
     @Test
-    @DisplayName("a medio alcance (192) ya esta en el tope: 84, no 74")
-    void halfwayThroughTheReachIsCapped() {
-        assertEquals(84, column(0, 0, sample(-192, 0, 100, "a")).height());
+    @DisplayName("con tope, a 384 bloques o mas el hundimiento se queda en 0.3: 100 * 0.7 + 48 * 0.3 = 84.4")
+    void limitedBeyondReach() {
+        assertEquals(84, limited(0, 0, sample(-384, 0, 100, "grass")).height());
+    }
+
+    @Test
+    @DisplayName("con tope, a un cuarto del alcance (96 de 384) baja un cuarto: 100 * 0.75 + 48 * 0.25 = 87")
+    void limitedQuarterOfTheReach() {
+        assertEquals(87, limited(0, 0, sample(-96, 0, 100, "a")).height());
+    }
+
+    @Test
+    @DisplayName("con tope, a medio alcance (192) ya esta en el tope: 84, no 74")
+    void limitedHalfwayThroughTheReach() {
+        assertEquals(84, limited(0, 0, sample(-192, 0, 100, "a")).height());
+    }
+
+    @Test
+    @DisplayName("el tope elegido: 0.3 si esta activo, 1 (sin tope) si no")
+    void maxSinkChoice() {
+        assertEquals(0.3, TerrainBlend.maxSink(true));
+        assertEquals(1.0, TerrainBlend.maxSink(false));
     }
 
     @Test

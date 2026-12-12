@@ -9,7 +9,7 @@ y se los entrega a DH para que los dibuje.
 ```
 src/main/java/marfalso/
   MarFalso.java        arranque del mod: registra config, comandos y el "tick" que abre la pantalla
-  MarFalsoConfig.java  opciones (Fzzy Config): radio, pausa, lote, verbose
+  MarFalsoConfig.java  opciones (Fzzy Config): radio, pausa, lote, hilos, automatico, terrenoAlto, verbose
   Commands.java        /marfalso ... (solo traduce comandos a llamadas a Worker)
   Worker.java          hilo en segundo plano: recorre chunks, decide, escribe. Modo auto y pasadas manuales
   AutoStarter.java     supervisor: cada 2 s decide (con core/AutoPolicy) si arrancar solo el modo auto o avisar

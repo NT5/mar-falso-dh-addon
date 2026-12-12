@@ -101,7 +101,7 @@ Pistas por clase:
 - `FakeDetector`: una columna es falsa si su capa **más baja** empieza en `FLOOR - 8` o más y es solo mar o lleva
   esponja. No asumas que las capas llegan ordenadas.
 - `TerrainBlend`: peso `1/d²`, distancia mínima 1, fundido lineal hacia y=48 hasta `REACH_CHUNKS * 16` bloques
-  pero con tope `MAX_SINK` = 0.3 (el terreno nunca baja más del 30 % hacia el fondo), tope de altura 319.
+  con la opción `terrenoAlto` el tope de hundimiento es 0.3 (`TerrainBlend.maxSink`); apagada es 1, tope de altura 319.
 
 ## 7. Integración con DH (solo se ve en el juego)
 
