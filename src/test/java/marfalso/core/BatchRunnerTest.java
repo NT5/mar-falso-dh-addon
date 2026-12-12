@@ -192,4 +192,16 @@ class BatchRunnerTest {
                 throw new AssertionError("grave");
             }));
     }
+
+    @Test
+    @DisplayName("por grupos: todo un grupo lo procesa la misma ranura")
+    void groupGoesToOneSlot() throws Exception {
+        Map<Integer, Set<Integer>> slots = new ConcurrentHashMap<>();
+        BatchRunner.Tally tally = runner.run(items(40), 4, item -> item / 10, () -> false, (slot, item) -> {
+            slots.computeIfAbsent(item / 10, k -> ConcurrentHashMap.newKeySet()).add(slot);
+            return 0;
+        });
+        assertEquals(List.of(1, 1, 1, 1), slots.values().stream().map(Set::size).toList());
+        assertEquals(new BatchRunner.Tally(0, 0), tally);
+    }
 }

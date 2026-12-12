@@ -9,6 +9,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 
 /** Procesa un lote repartido entre N hilos y espera a que todos terminen. */
 public final class BatchRunner implements AutoCloseable {
@@ -30,7 +31,16 @@ public final class BatchRunner implements AutoCloseable {
      * Si alguna tarea lanza una excepcion, las demas ranuras paran entre elementos y se relanza la primera.
      */
     public <T> Tally run(List<T> items, int threads, BooleanSupplier stop, Task<T> task) throws Exception {
-        List<List<T>> parts = Partition.split(items, threads);
+        return run(Partition.split(items, threads), stop, task);
+    }
+
+    /** Como el anterior, pero los elementos de un mismo grupo van a la misma ranura. */
+    public <T> Tally run(List<T> items, int threads, Function<? super T, ?> group, BooleanSupplier stop, Task<T> task)
+            throws Exception {
+        return run(Partition.split(items, threads, group), stop, task);
+    }
+
+    private <T> Tally run(List<List<T>> parts, BooleanSupplier stop, Task<T> task) throws Exception {
         AtomicBoolean abort = new AtomicBoolean();
         List<Callable<Tally>> jobs = new ArrayList<>();
         for (int slot = 0; slot < parts.size(); slot++) {

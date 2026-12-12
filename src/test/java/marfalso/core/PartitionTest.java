@@ -38,4 +38,30 @@ class PartitionTest {
     void zeroPartsIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> Partition.split(List.of("a"), 0));
     }
+
+    @Test
+    @DisplayName("por grupos: los de un mismo grupo van juntos a la lista menos cargada")
+    void groupsStayTogether() {
+        assertEquals(List.of(List.of("a1", "a2", "a3"), List.of("b1", "c1")),
+            Partition.split(List.of("a1", "b1", "a2", "c1", "a3"), 2, s -> s.charAt(0)));
+    }
+
+    @Test
+    @DisplayName("con menos grupos que hilos no sobran listas vacias")
+    void groupsNeverLeaveEmptyLists() {
+        assertEquals(List.of(List.of("a1", "a2")), Partition.split(List.of("a1", "a2"), 4, s -> s.charAt(0)));
+    }
+
+    @Test
+    @DisplayName("por grupos, cero hilos tambien es un error de uso")
+    void zeroPartsIsRejectedWithGroups() {
+        assertThrows(IllegalArgumentException.class, () -> Partition.split(List.of("a"), 0, s -> s));
+    }
+
+    @Test
+    @DisplayName("por grupos, con un solo hilo va todo junto")
+    void oneThreadTakesEveryGroup() {
+        assertEquals(List.of(List.of("a1", "a2", "b1")),
+            Partition.split(List.of("a1", "b1", "a2"), 1, s -> s.charAt(0)));
+    }
 }

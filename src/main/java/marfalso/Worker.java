@@ -23,6 +23,7 @@ import marfalso.core.Ledger;
 import marfalso.core.Regen;
 import marfalso.core.Limits;
 import marfalso.core.Ring;
+import marfalso.core.Sections;
 import marfalso.core.StopReason;
 import marfalso.core.TerrainBlend;
 import marfalso.core.Timings;
@@ -184,7 +185,7 @@ final class Worker {
             DhStore own = store.fork();
             slots.add(new Slot(own, new Sampler(own, surfaces)));
         }
-        return runner.run(chunks, threads, () -> stop, (slot, chunk) -> {
+        return runner.run(chunks, threads, c -> Sections.of(c[0], c[1]), () -> stop, (slot, chunk) -> {
             Slot s = slots.get(slot);
             return step.apply(s.store(), s.sampler(), chunk[0], chunk[1]);
         });
@@ -242,16 +243,8 @@ final class Worker {
                 forgetAll();
                 // el automatico no termina: se renuevan para ver el terreno recien explorado
                 if (surfacesAge.due(System.nanoTime())) forgetSurfaces();
-                List<int[]> chunks = new ArrayList<>();
-                int reached = 0;
-                for (int[] o : offsets) {
-                    if (chunks.size() >= MarFalsoConfig.INSTANCE.lote.get() || stop) break;
-                    if (!ViewCone.visible(o[0], o[1], yaw)) continue;
-                    int x = cx + o[0], z = cz + o[1];
-                    if (!done.add(ChunkPos.asLong(x, z))) continue;
-                    chunks.add(new int[] {x, z});
-                    reached = o[2];
-                }
+                List<int[]> chunks = Sections.pick(offsets, cx, cz, inner, radius, MarFalsoConfig.INSTANCE.lote.get(),
+                    MarFalsoConfig.INSTANCE.hilos.get(), (dx, dz) -> ViewCone.visible(dx, dz, yaw), done);
                 if (chunks.isEmpty()) {
                     Thread.sleep(500);
                     continue;
@@ -262,7 +255,7 @@ final class Worker {
                 written += tally.done();
                 save();
                 if (MarFalsoConfig.INSTANCE.verbose.get()) Chat.show("auto: +" + tally.done() + " (total " + written + "), revisados "
-                    + done.size() + ", a " + (int) Math.sqrt(reached) + "/" + radius + " chunks, fallos " + tally.failed()
+                    + done.size() + ", a " + (int) Math.sqrt(chunks.get(chunks.size() - 1)[2]) + "/" + radius + " chunks, fallos " + tally.failed()
                     + ", hilos " + MarFalsoConfig.INSTANCE.hilos.get(), true);
                 reportTimings(tally.done(), seconds);
             }
@@ -295,27 +288,29 @@ final class Worker {
         LocalPlayer player = Minecraft.getInstance().player;
         int cx = player.chunkPosition().x, cz = player.chunkPosition().z;
         // al limpiar se puede ir hasta el jugador: solo se toca lo que se reconoce como falso
-        List<int[]> offsets = Ring.offsets(clear ? 0 : innerRadius(), radius);
+        int inner = clear ? 0 : innerRadius();
+        List<int[]> offsets = Ring.offsets(inner, radius);
         Chat.say((clear ? "Limpiando " : "Revisando ") + offsets.size() + " chunks en segundo plano...");
-        run(() -> sweep(store, offsets, cx, cz, clear));
+        run(() -> sweep(store, offsets, cx, cz, inner, radius, clear));
     }
 
-    private void sweep(DhStore store, List<int[]> offsets, int cx, int cz, boolean clear) {
+    private void sweep(DhStore store, List<int[]> offsets, int cx, int cz, int inner, int radius, boolean clear) {
         reset();
         int checked = 0, changed = 0, failed = 0;
         String what = clear ? " borrados" : " generados";
         Step step = clear ? (s, sampler, x, z) -> clearOne(s, x, z) : this::fillOne;
         try {
             if (!clear && !regen(store)) return;
+            Set<Long> done = new HashSet<>();
             while (checked < offsets.size() && !stop && changed < MAX_WRITES && !store.worldChanged()) {
                 forgetAll();
-                int to = Math.min(offsets.size(), checked + MarFalsoConfig.INSTANCE.lote.get());
-                List<int[]> chunks = new ArrayList<>();
-                for (int[] o : offsets.subList(checked, to)) chunks.add(new int[] {cx + o[0], cz + o[1]});
+                List<int[]> chunks = Sections.pick(offsets, cx, cz, inner, radius,
+                    MarFalsoConfig.INSTANCE.lote.get(), MarFalsoConfig.INSTANCE.hilos.get(), (dx, dz) -> true, done);
+                if (chunks.isEmpty()) break;
                 long start = System.nanoTime();
                 BatchRunner.Tally tally = batch(store, chunks, step);
                 if (!clear) reportTimings(tally.done(), (System.nanoTime() - start) / 1e9);
-                checked = to; // si se paro a mitad del lote, "revisados" cuenta de mas hasta un lote
+                checked = done.size(); // si se paro a mitad del lote, "revisados" cuenta de mas hasta un lote
                 if (!clear) save();
                 changed += tally.done();
                 failed += tally.failed();

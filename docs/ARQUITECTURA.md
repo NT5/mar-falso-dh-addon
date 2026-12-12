@@ -24,6 +24,7 @@ src/main/java/marfalso/
   Chat.java            mensajes al jugador y a la consola
   core/                logica pura, SIN Minecraft: se prueba con JUnit
     Ring.java            chunks entre dos radios, ordenados del mas cercano al mas lejano
+    Sections             un lote toma secciones de DH enteras (4x4 chunks)
     ViewCone.java        cono de vision de 120 grados (para el modo auto)
     FakeDetector.java    distingue una columna vacia, inventada (FAKE) o real (REAL)
     TerrainBlend.java    altura y bloque de una columna a partir de muestras vecinas
@@ -49,7 +50,7 @@ Worker.follow (hilo propio, en bucle)
  ├─ lee jugador, posicion y mirada      (Minecraft)
  ├─ CavePause.pause                     sin luz del cielo (pausaEnCueva) espera 500 ms
  ├─ Ring.offsets(interior, radio)     chunks candidatos, de cerca a lejos
- ├─ ViewCone.visible                    solo los que mira el jugador
+ ├─ Sections.pick + ViewCone.visible     secciones enteras de lo que mira el jugador
  └─ por cada chunk, fillOne:
       DhStore.read            -> capas de la columna central   (DH)
       FakeDetector.classify   -> EMPTY | FAKE | REAL
@@ -105,7 +106,7 @@ hace después en sus propios hilos.
 
 ## Hilos y modo automático al entrar
 - **Hilos (`hilos`, 1 a 8).** El hilo `marfalso` sigue eligiendo cada lote (para seguir la mirada). `BatchRunner`
-  reparte los chunks del lote por turnos entre N ranuras y espera a que todas terminen. Cada ranura tiene su propio
+  reparte las secciones del lote (no los chunks sueltos) entre N ranuras, cada una a la que menos lleve, y espera a que todas terminen. Asi cada seccion la carga un solo hilo (`Sections`; DH carga 4x4 chunks por lectura fuera de cache). Cada ranura tiene su propio
   `Sampler` y su propia caché de DH (`DhStore.fork()`): solo comparten las superficies reales ya
   leídas (`ConcurrentHashMap`), que duran toda la pasada (en automático, 60 s): los lotes vecinos buscan casi
   los mismos puntos. No deciden qué se escribe, así que un dato viejo solo afecta a la unión con el terreno falso. `pausa` se aplica por hilo.
