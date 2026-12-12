@@ -37,6 +37,7 @@ final class Worker {
 
     void stop() {
         stop = true;
+        lastStop = StopReason.USER; // aunque no haya pasada: que el supervisor no la reinicie contra la voluntad del jugador
     }
 
     boolean isRunning() {
