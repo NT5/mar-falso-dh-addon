@@ -125,4 +125,12 @@ class SectionsTest {
         pick(offsets(0), 0, 0, 100, 1, 1);
         assertEquals(32, pick(offsets(0, 4, 8), 0, 0, 100, 1, 2).size());
     }
+
+    @Test
+    @DisplayName("los chunks de la misma seccion dan la misma clave y los de otra, no")
+    void sectionKey() {
+        assertEquals(Sections.of(0, 0), Sections.of(3, 3));
+        assertNotEquals(Sections.of(3, 0), Sections.of(4, 0));
+        assertNotEquals(Sections.of(0, 0), Sections.of(0, -1));
+    }
 }

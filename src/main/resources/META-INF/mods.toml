@@ -5,7 +5,7 @@ license="MIT"
 [[mods]]
 modId="marfalso"
 version="${mod_version}"
-displayName="Mar Falso"
+displayName="Mar Falso DH Addon"
 authors="NT5"
 description='''
 Rellena los huecos de Distant Horizons cuando juegas en un servidor que no lo tiene.

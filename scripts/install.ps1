@@ -12,7 +12,7 @@ if ($Restaurar) {
     if (-not (Test-Path "$bak\DistantHorizons.sqlite")) { throw "No hay respaldo" }
     Remove-Item "$dir\DistantHorizons.sqlite*"
     Copy-Item "$bak\DistantHorizons.sqlite*" $dir
-    Remove-Item "$mc\mods\marfalso-*.jar" -ErrorAction SilentlyContinue
+    Remove-Item "$mc\mods\marfalso-*.jar", "$mc\mods\mar-falso-dh-addon-*.jar" -ErrorAction SilentlyContinue
     "Restaurado y mod quitado."
     return
 }
@@ -24,8 +24,8 @@ if (-not (Test-Path $bak)) {
 foreach ($f in Get-ChildItem "$bak\DistantHorizons.sqlite*") { "respaldo: $($f.Name)  $([math]::Round($f.Length/1MB)) MB" }
 $repo = Split-Path $PSScriptRoot
 $version = (Select-String "$repo\gradle.properties" -Pattern '^mod_version=(.+)$').Matches[0].Groups[1].Value.Trim()
-$jar = "$repo\build\libs\marfalso-$version.jar"
+$jar = "$repo\build\libs\mar-falso-dh-addon-$version.jar"
 if (-not (Test-Path $jar)) { throw "Corre primero .\gradlew build (falta $jar)" }
-Remove-Item "$mc\mods\marfalso-*.jar" -ErrorAction SilentlyContinue
+Remove-Item "$mc\mods\marfalso-*.jar", "$mc\mods\mar-falso-dh-addon-*.jar" -ErrorAction SilentlyContinue
 Copy-Item $jar "$mc\mods\"
 "Mod instalado."
