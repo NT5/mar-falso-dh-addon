@@ -17,6 +17,7 @@ src/main/java/marfalso/
   Sampler.java         busca terreno real alrededor de un chunk vacio (8 direcciones)
   ChunkFactory.java    construye el LevelChunk que se le entrega a DH
   SeedWorldgen.java    arma el worldgen desde los jars y da altura y bioma (modo SEMILLA)
+  ColumnDensity.java   densidad que guarda la parte 2D por columna (modo SEMILLA)
   SeedTerrain.java     LevelChunk a partir de la semilla
   SeedStore.java       semilla y registro de chunks por servidor (config/marfalso/)
   SeedScreen.java      dialogo que pide la semilla
@@ -35,6 +36,7 @@ src/main/java/marfalso/
     Timings              tiempo por fase, para verbose
     Expiry               plazo para renovar datos guardados
     CavePause            el modo auto espera si no llega luz del cielo
+    ColumnSurface        suelo de una columna de ruido, de arriba abajo
     Ledger, Regen        registro de lo escrito y cuando hay que borrarlo
     Layer.java, Column.java   tipos de datos
 src/test/java/marfalso/core/   una clase de prueba por clase de core/
@@ -125,6 +127,9 @@ hace después en sus propios hilos.
   Overworld (`dimension/overworld.json` si algún mod lo trae, como Terralith; si no, el preset `normal`) y arma un
   `RandomState` con la semilla. Si TerraBlender está instalado se le llama a mano (`LevelUtils.initializeBiomes`),
   porque en el juego solo lo hace al arrancar un servidor. Los modificadores de Lithostitched **no** se aplican.
+- **Altura.** La rejilla solo pide multiplos de 4: ahi basta una columna de ruido (`ColumnSurface` sobre
+  `ColumnDensity`), no las cuatro que calcula `getBaseHeight`. Al cargar la semilla se comparan 64 columnas con el
+  juego y el resultado sale en el chat. Las barreras de piedra de los acuiferos no se cuentan.
 - **Chunk.** Altura en una rejilla de 4, 8 o 16 bloques (`rejilla`; `SeedBlend` la funde con el terreno real vecino,
   `Bilinear` rellena); un bioma y bloque de superficie por celda (`Surface`). `HeightCache` evita recalcular los
   puntos que comparten chunks vecinos. El marcador es esponja mojada en y=48.

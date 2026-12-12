@@ -2,6 +2,9 @@ package marfalso;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import marfalso.core.ColumnSurface;
 import marfalso.core.HeightCache;
 import marfalso.core.Timings;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -22,8 +25,10 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.fml.ModList;
@@ -40,6 +45,8 @@ final class SeedWorldgen {
     private final BiomeSource biomes;
     private final RandomState random;
     private final HeightCache heights = new HeightCache(200_000);
+    private final NoiseSettings noiseSettings;
+    private final ThreadLocal<DensityFunction> density;
 
     private SeedWorldgen(long seed, ClientLevel world) throws ReflectiveOperationException {
         this.seed = seed;
@@ -69,6 +76,8 @@ final class SeedWorldgen {
             biomes = generator.getBiomeSource();
             random = RandomState.create(noise.generatorSettings().value(),
                 access.lookupOrThrow(Registries.NOISE), seed);
+            noiseSettings = noise.generatorSettings().value().noiseSettings().clampToHeightAccessor(world);
+            density = ThreadLocal.withInitial(() -> ColumnDensity.of(random.router().finalDensity()));
         }
     }
 
@@ -88,6 +97,7 @@ final class SeedWorldgen {
         if (cached == null || cached.seed != seed || cached.world != world) {
             try {
                 cached = new SeedWorldgen(seed, world);
+                Chat.say(cached.selfCheck());
             } catch (Exception e) {
                 throw new IllegalStateException("No pude armar el worldgen: " + e, e);
             }
@@ -107,9 +117,41 @@ final class SeedWorldgen {
 
     private int computeHeight(int x, int z) {
         long start = System.nanoTime();
-        int height = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, world, random) - 1;
+        // la rejilla solo pide multiplos de 4: ahi una columna de ruido basta
+        int height = Math.floorMod(x, noiseSettings.getCellWidth()) == 0 && Math.floorMod(z, noiseSettings.getCellWidth()) == 0
+            ? columnHeight(x, z) : gameHeight(x, z);
         Worker.TIMINGS.add(Timings.Phase.ALTURA, System.nanoTime() - start);
         return height;
+    }
+
+    private int columnHeight(int x, int z) {
+        DensityFunction column = density.get();
+        return ColumnSurface.height(y -> column.compute(new DensityFunction.SinglePointContext(x, y, z)),
+            noiseSettings.minY(), noiseSettings.minY() + noiseSettings.height(), noiseSettings.getCellHeight());
+    }
+
+    private int gameHeight(int x, int z) {
+        return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, world, random) - 1;
+    }
+
+    /** Compara el atajo con el juego en columnas sueltas: es la unica forma de saber si vale en este worldgen. */
+    String selfCheck() {
+        Random spots = new Random(1);
+        int equal = 0, worst = 0, total = 64;
+        long fast = 0, game = 0;
+        for (int i = 0; i < total; i++) {
+            int x = (spots.nextInt(2000) - 1000) * 16, z = (spots.nextInt(2000) - 1000) * 16;
+            long start = System.nanoTime();
+            int mine = columnHeight(x, z);
+            long middle = System.nanoTime();
+            int theirs = gameHeight(x, z);
+            game += System.nanoTime() - middle;
+            fast += middle - start;
+            if (mine == theirs) equal++;
+            worst = Math.max(worst, Math.abs(mine - theirs));
+        }
+        return String.format(Locale.ROOT, "alturas: %d/%d iguales al juego, diferencia maxima %d; %.2f ms contra %.2f ms",
+            equal, total, worst, fast / 1e6 / total, game / 1e6 / total);
     }
 
     Holder<Biome> biome(int x, int z) {

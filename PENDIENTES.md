@@ -19,3 +19,4 @@ No borrar `respaldo-DH-marfalso`: es la base limpia (`scripts\install.ps1 -Resta
 - [ ] Cambiar `generacion` o la semilla borra solo lo falso y reinicia.
 - [ ] Lo escrito por versiones anteriores se limpia con `/marfalso limpiar <radio>`.
 - [ ] Rendimiento con `hilos` 1, 4 y 8.
+- [ ] 0.5.0: leer la linea "alturas: N/64 iguales al juego" y comparar `altura` ms en `verbose` con la 0.4.0.
