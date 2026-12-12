@@ -2,6 +2,7 @@ package marfalso;
 
 import marfalso.core.GenMode;
 import marfalso.core.Limits;
+import marfalso.core.SeedGrid;
 import me.fzzyhmstrs.fzzy_config.annotations.Comment;
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
@@ -18,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class MarFalsoConfig extends Config {
     // Fzzy pide (por defecto, maximo, minimo)
-    @Comment("Hasta donde se genera, en chunks (16 a 256). Los primeros 14 chunks nunca se tocan.")
+    @Comment("Hasta donde se genera, en chunks (16 a 256). Lo que ves (hasta 14 chunks) no se toca.")
     public ValidatedInt radio = new ValidatedInt(Limits.RADIUS_DEFAULT, Limits.RADIUS_MAX, Limits.RADIUS_MIN);
     @Comment("Milisegundos de espera tras cada chunk escrito (0 a 200), por hilo. Subela si hay tirones.")
     public ValidatedInt pausa = new ValidatedInt(Limits.PAUSE_DEFAULT, Limits.PAUSE_MAX, Limits.PAUSE_MIN);
@@ -37,6 +38,8 @@ public final class MarFalsoConfig extends Config {
     public ValidatedBoolean verbose = new ValidatedBoolean(false);
     @Comment("MEZCLA continua el terreno real; SEMILLA lo calcula desde la semilla del servidor (experimental).")
     public ValidatedEnum<GenMode> generacion = new ValidatedEnum<>(GenMode.MEZCLA);
+    @Comment("Solo modo SEMILLA: altura cada 4 (FINA), 8 (MEDIA) o 16 bloques (GRUESA). Mas gruesa, menos CPU.")
+    public ValidatedEnum<SeedGrid> rejilla = new ValidatedEnum<>(SeedGrid.GRUESA);
 
     static final MarFalsoConfig INSTANCE = ConfigApiJava.registerAndLoadConfig(MarFalsoConfig::new, RegisterType.CLIENT);
 

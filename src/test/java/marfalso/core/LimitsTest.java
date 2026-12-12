@@ -15,6 +15,20 @@ class LimitsTest {
     }
 
     @Test
+    @DisplayName("con poca distancia de vision se rellena desde donde termina la vision, sin dejar un anillo vacio")
+    void innerRadiusFollowsTheView() {
+        assertEquals(12, Limits.innerRadius(12));
+        assertEquals(8, Limits.innerRadius(8));
+    }
+
+    @Test
+    @DisplayName("con mucha distancia de vision el hueco interior no pasa de 14")
+    void innerRadiusIsCapped() {
+        assertEquals(14, Limits.innerRadius(14));
+        assertEquals(14, Limits.innerRadius(32));
+    }
+
+    @Test
     @DisplayName("por defecto el alcance es el maximo: todo")
     void defaultReachIsTheMaximum() {
         assertEquals(256, Limits.RADIUS_MAX);

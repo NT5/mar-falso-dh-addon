@@ -1,7 +1,6 @@
 package marfalso;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,15 +16,13 @@ final class Sampler {
     private static final int[][] DIRECTIONS = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
 
     private final DhStore store;
-    // superficie de cada chunk ya leido; vacio = no sirve de muestra
-    private final Map<Long, Optional<Layer<BlockState>>> seen = new HashMap<>();
+    // superficie de cada chunk ya leido; vacio = no sirve de muestra. La comparten todos los hilos.
+    private final Map<Long, Optional<Layer<BlockState>>> seen;
 
-    Sampler(DhStore store) {
+    /** @param seen mapa concurrente: cada hilo tiene su Sampler, pero lo leido sirve a todos. */
+    Sampler(DhStore store, Map<Long, Optional<Layer<BlockState>>> seen) {
         this.store = store;
-    }
-
-    void forget() {
-        seen.clear();
+        this.seen = seen;
     }
 
     List<TerrainBlend.Sample<BlockState>> around(int cx, int cz) {
@@ -46,14 +43,22 @@ final class Sampler {
 
     /** Capa solida mas alta de un chunk real (bajo el agua, el lecho). */
     private Optional<Layer<BlockState>> surface(int x, int z) {
-        return seen.computeIfAbsent(ChunkPos.asLong(x, z), key -> {
-            List<Layer<BlockState>> column = store.read(x, z);
-            if (column == null || FakeDetector.classify(column) != Column.REAL) return Optional.empty();
-            Layer<BlockState> best = null;
-            for (Layer<BlockState> layer : column) {
-                if (layer.kind() != Layer.Kind.WATER && (best == null || layer.top() > best.top())) best = layer;
-            }
-            return Optional.ofNullable(best);
-        });
+        long key = ChunkPos.asLong(x, z);
+        Optional<Layer<BlockState>> known = seen.get(key);
+        if (known != null) return known;
+        // fuera de computeIfAbsent: la lectura bloquea y frenaria a los otros hilos
+        Optional<Layer<BlockState>> read = readSurface(x, z);
+        seen.put(key, read);
+        return read;
+    }
+
+    private Optional<Layer<BlockState>> readSurface(int x, int z) {
+        List<Layer<BlockState>> column = store.read(x, z);
+        if (column == null || FakeDetector.classify(column) != Column.REAL) return Optional.empty();
+        Layer<BlockState> best = null;
+        for (Layer<BlockState> layer : column) {
+            if (layer.kind() != Layer.Kind.WATER && (best == null || layer.top() > best.top())) best = layer;
+        }
+        return Optional.ofNullable(best);
     }
 }

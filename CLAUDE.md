@@ -10,4 +10,8 @@
   Tras tres intentos fallidos, para y pide el dato que falta.
 - Usa nombres oficiales de Mojang (nunca `m_xxxx`/`f_xxxx`).
 - Los sobrevivientes de PIT se justifican por escrito en `CONTRIBUIR.md`; no se ocultan ni se excluyen.
-- No hagas commit ni push sin que te lo pidan.
+- **Versión (`mod_version` en `gradle.properties`):** cada feature nueva o cambio importante sube el número del medio
+  (0.2.0 → 0.3.0); un arreglo suelto sube el último (0.2.0 → 0.2.1). Se sube en el mismo cambio, antes de instalar.
+- Haz commit al cerrar cada iteración (con `.\gradlew build pitest` en verde). No hagas push sin que te lo pidan.
+- Al instalar una versión en la instancia, restaura antes la base limpia: `scripts\install.ps1 -Restaurar` y luego
+  `scripts\install.ps1`, con el juego cerrado y guardando una copia de la base actual.

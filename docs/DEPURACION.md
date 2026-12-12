@@ -60,7 +60,7 @@ Select-String -Path "<instancia>\minecraft\logs\latest.log" -Pattern "Caused by|
 |---|---|---|---|
 | El mod no aparece; el log dice `Missing or unsupported mandatory dependencies` | Falta Fzzy Config 0.7+ (o la versión de Forge no es 47.x) | busca esa línea en `latest.log`: nombra el mod que falta | instala el mod que nombra |
 | El mod no aparece y no hay error | El jar no está en `mods/` | `Get-ChildItem <instancia>\minecraft\mods\marfalso-*.jar` | `.\scripts\install.ps1` |
-| `NoSuchMethodError` / `NoSuchFieldError` con un nombre `m_...` o `f_...` | El jar **no se reofuscó**, o se compiló contra otra versión de Forge | `javap -c -p -cp build\libs\marfalso-0.1.0.jar marfalso.Chat` : las llamadas a Minecraft deben verse como `m_91087_`, no `getInstance` | `.\gradlew clean build` y verifica que corrió `reobfJar`; confirma que `forge_version` es el de la instancia |
+| `NoSuchMethodError` / `NoSuchFieldError` con un nombre `m_...` o `f_...` | El jar **no se reofuscó**, o se compiló contra otra versión de Forge | `javap -c -p -cp build\libs\marfalso-<version>.jar marfalso.Chat` : las llamadas a Minecraft deben verse como `m_91087_`, no `getInstance` | `.\gradlew clean build` y verifica que corrió `reobfJar`; confirma que `forge_version` es el de la instancia |
 | `NoSuchMethodError` sobre una clase de `me.fzzyhmstrs` o `com.seibel` | Otra versión de Fzzy o de DH en el juego | compara la versión en `mods/` con `gradle.properties` | alinea las versiones |
 | Se instala bien pero `config/marfalso.toml` no existe tras abrir el juego | La config no se registró en Fzzy | `MarFalsoConfig.INSTANCE` se toca en el constructor de `MarFalso`; busca excepciones de `fzzy_config` en el log | revisar el error de Fzzy que aparezca |
 

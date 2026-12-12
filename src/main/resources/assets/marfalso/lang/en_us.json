@@ -2,7 +2,7 @@
   "marfalso.marfalso": "Mar Falso",
   "marfalso.marfalso.desc": "Inventa chunks lejanos que continuan el terreno real y se los entrega a Distant Horizons.",
   "marfalso.marfalso.radio": "Radio",
-  "marfalso.marfalso.radio.desc": "Hasta donde se genera, en chunks (16 a 256, por defecto 256). Los primeros 14 chunks nunca se tocan: ahi manda el servidor.",
+  "marfalso.marfalso.radio.desc": "Hasta donde se genera, en chunks (16 a 256, por defecto 256). No se toca lo que esta dentro de tu distancia de vision (como mucho 14 chunks).",
   "marfalso.marfalso.pausa": "Pausa",
   "marfalso.marfalso.pausa.desc": "Milisegundos de espera tras cada chunk escrito (0 a 200, por defecto 5). Se aplica por hilo. Subela si hay tirones o Distant Horizons se satura.",
   "marfalso.marfalso.lote": "Lote",
@@ -14,7 +14,9 @@
   "marfalso.marfalso.terrenoAlto": "Terreno alto",
   "marfalso.marfalso.terrenoAlto.desc": "Encendido: el terreno falso lejano se hunde como mucho un 30 % hacia el mar. Menos salto de altura al llegar el chunk real, pero puede dar montanas de mas. Solo afecta a chunks nuevos.",
   "marfalso.marfalso.verbose": "Detallado",
-  "marfalso.marfalso.verbose.desc": "Muestra en el chat el avance del modo automatico: chunks nuevos, revisados, fallos e hilos.",
+  "marfalso.marfalso.verbose.desc": "Muestra en el chat el avance del modo automatico: chunks nuevos, revisados, fallos, hilos y tiempos por fase.",
   "marfalso.marfalso.generacion": "Generacion",
-  "marfalso.marfalso.generacion.desc": "MEZCLA continua el terreno real vecino. SEMILLA (experimental, solo multijugador) lo calcula desde la semilla del servidor. Al cambiar se borra lo inventado en el otro modo."
+  "marfalso.marfalso.generacion.desc": "MEZCLA continua el terreno real vecino. SEMILLA (experimental, solo multijugador) lo calcula desde la semilla del servidor. Al cambiar se borra lo inventado en el otro modo.",
+  "marfalso.marfalso.rejilla": "Rejilla (SEMILLA)",
+  "marfalso.marfalso.rejilla.desc": "Cada cuantos bloques se calcula la altura: FINA 4, MEDIA 8, GRUESA 16 (por defecto). Mas gruesa gasta menos CPU y suaviza el relieve. Solo afecta a chunks nuevos."
 }

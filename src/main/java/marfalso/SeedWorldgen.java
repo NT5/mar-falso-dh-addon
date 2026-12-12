@@ -2,6 +2,8 @@ package marfalso;
 
 import java.util.ArrayList;
 import java.util.List;
+import marfalso.core.HeightCache;
+import marfalso.core.Timings;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Holder;
 import net.minecraft.core.LayeredRegistryAccess;
@@ -37,6 +39,7 @@ final class SeedWorldgen {
     private final ChunkGenerator generator;
     private final BiomeSource biomes;
     private final RandomState random;
+    private final HeightCache heights = new HeightCache(200_000);
 
     private SeedWorldgen(long seed, ClientLevel world) throws ReflectiveOperationException {
         this.seed = seed;
@@ -92,9 +95,21 @@ final class SeedWorldgen {
         return cached;
     }
 
+    /** Cada pasada empieza sin alturas guardadas: asi los tiempos de dos pasadas se pueden comparar. */
+    static synchronized void forgetHeights() {
+        if (cached != null) cached.heights.clear();
+    }
+
     /** Altura del suelo (bajo el agua, el lecho). */
     int height(int x, int z) {
-        return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, world, random) - 1;
+        return heights.get(x, z, this::computeHeight);
+    }
+
+    private int computeHeight(int x, int z) {
+        long start = System.nanoTime();
+        int height = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, world, random) - 1;
+        Worker.TIMINGS.add(Timings.Phase.ALTURA, System.nanoTime() - start);
+        return height;
     }
 
     Holder<Biome> biome(int x, int z) {

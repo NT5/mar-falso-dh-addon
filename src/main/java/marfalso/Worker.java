@@ -5,9 +5,13 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import marfalso.core.BatchRunner;
 import marfalso.core.Column;
 import marfalso.core.FakeDetector;
@@ -19,6 +23,7 @@ import marfalso.core.Limits;
 import marfalso.core.Ring;
 import marfalso.core.StopReason;
 import marfalso.core.TerrainBlend;
+import marfalso.core.Timings;
 import marfalso.core.ViewCone;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -29,6 +34,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 /** Una sola pasada a la vez, en segundo plano; cada lote se reparte entre los hilos configurados. */
 final class Worker {
     private static final int MAX_WRITES = 60000; // tope por pasada, para no llenar el disco sin querer
+    static final Timings TIMINGS = new Timings();
 
     /** Trabajo sobre un chunk (coordenadas de chunk). 1 = genero, 0 = nada que hacer, -1 = DH fallo. */
     private interface Step {
@@ -51,6 +57,7 @@ final class Worker {
 
     private final BatchRunner runner = new BatchRunner();
     private final List<Slot> slots = new ArrayList<>(); // solo la toca el hilo de la pasada
+    private final Map<Long, Optional<Layer<BlockState>>> surfaces = new ConcurrentHashMap<>(); // muestras reales
     private Settings settings; // los de la pasada en curso
     private String key; // servidor de la pasada; null en mundo local (el registro no se guarda)
     private Ledger ledger;
@@ -170,7 +177,7 @@ final class Worker {
         int threads = MarFalsoConfig.INSTANCE.hilos.get();
         while (slots.size() < Math.min(threads, chunks.size())) {
             DhStore own = store.fork();
-            slots.add(new Slot(own, new Sampler(own)));
+            slots.add(new Slot(own, new Sampler(own, surfaces)));
         }
         return runner.run(chunks, threads, () -> stop, (slot, chunk) -> {
             Slot s = slots.get(slot);
@@ -180,17 +187,22 @@ final class Worker {
 
     /** Un dato viejo en cache podria hacer pisar terreno recien explorado. */
     private void forgetAll() {
-        for (Slot s : slots) {
-            s.store().forget();
-            s.sampler().forget();
-        }
+        surfaces.clear();
+        for (Slot s : slots) s.store().forget();
+    }
+
+    /** Cada pasada empieza de cero: sin caches ni tiempos de la anterior. */
+    private void reset() {
+        ledger = null;
+        slots.clear();
+        SeedWorldgen.forgetHeights();
+        TIMINGS.report(1);
     }
 
     /** Lotes pequenos para que el siguiente lote siga la mirada actual. */
     private void follow(DhStore store) {
-        ledger = null;
-        slots.clear();
-        int radius = 0;
+        reset();
+        int radius = 0, inner = 0;
         List<int[]> offsets = List.of();
         Set<Long> done = new HashSet<>();
         int written = 0;
@@ -205,7 +217,8 @@ final class Worker {
                 LocalPlayer player = Minecraft.getInstance().player;
                 if (player == null) { why = StopReason.NO_PLAYER; break; }
                 if (!clean) { why = store.worldChanged() ? StopReason.WORLD_CHANGED : StopReason.USER; break; }
-                if (radius != MarFalsoConfig.INSTANCE.radio.get()) offsets = Ring.offsets(Limits.SAFE_RADIUS, radius = MarFalsoConfig.INSTANCE.radio.get());
+                int wanted = MarFalsoConfig.INSTANCE.radio.get(), near = innerRadius();
+                if (radius != wanted || inner != near) offsets = Ring.offsets(inner = near, radius = wanted);
                 int cx = player.chunkPosition().x, cz = player.chunkPosition().z;
                 double yaw = player.getYRot();
                 forgetAll();
@@ -223,12 +236,15 @@ final class Worker {
                     Thread.sleep(500);
                     continue;
                 }
+                long start = System.nanoTime();
                 BatchRunner.Tally tally = batch(store, chunks, this::fillOne);
+                double seconds = (System.nanoTime() - start) / 1e9;
                 written += tally.done();
                 save();
                 if (MarFalsoConfig.INSTANCE.verbose.get()) Chat.show("auto: +" + tally.done() + " (total " + written + "), revisados "
                     + done.size() + ", a " + (int) Math.sqrt(reached) + "/" + radius + " chunks, fallos " + tally.failed()
                     + ", hilos " + MarFalsoConfig.INSTANCE.hilos.get(), true);
+                reportTimings(tally.done(), seconds);
             }
             Chat.say("Modo automatico detenido: " + why.text() + ". Chunks generados: " + written);
         } catch (Throwable e) {
@@ -240,20 +256,32 @@ final class Worker {
         lastStop = why;
     }
 
+    private static int innerRadius() {
+        return Limits.innerRadius(Minecraft.getInstance().options.getEffectiveRenderDistance());
+    }
+
+    /** Sin verbose tambien pone a cero, para no mezclar lotes viejos al encenderlo. */
+    private void reportTimings(int done, double seconds) {
+        if (done == 0) return;
+        String report = TIMINGS.report(done);
+        // al chat y no a la barra: la linea es larga y hay que poder compararla
+        if (MarFalsoConfig.INSTANCE.verbose.get()) Chat.show(String.format(Locale.ROOT, "lote %.1f s, %d chunks, rejilla %s | %s",
+            seconds, done, MarFalsoConfig.INSTANCE.rejilla.get(), report), false);
+    }
+
     void pass(int radius, boolean clear) {
         DhStore store = open();
         if (store == null || (!clear && !prepare())) return;
         LocalPlayer player = Minecraft.getInstance().player;
         int cx = player.chunkPosition().x, cz = player.chunkPosition().z;
         // al limpiar se puede ir hasta el jugador: solo se toca lo que se reconoce como falso
-        List<int[]> offsets = Ring.offsets(clear ? 0 : Limits.SAFE_RADIUS, radius);
+        List<int[]> offsets = Ring.offsets(clear ? 0 : innerRadius(), radius);
         Chat.say((clear ? "Limpiando " : "Revisando ") + offsets.size() + " chunks en segundo plano...");
         run(() -> sweep(store, offsets, cx, cz, clear));
     }
 
     private void sweep(DhStore store, List<int[]> offsets, int cx, int cz, boolean clear) {
-        ledger = null;
-        slots.clear();
+        reset();
         int checked = 0, changed = 0, failed = 0;
         String what = clear ? " borrados" : " generados";
         Step step = clear ? (s, sampler, x, z) -> clearOne(s, x, z) : this::fillOne;
@@ -264,7 +292,9 @@ final class Worker {
                 int to = Math.min(offsets.size(), checked + MarFalsoConfig.INSTANCE.lote.get());
                 List<int[]> chunks = new ArrayList<>();
                 for (int[] o : offsets.subList(checked, to)) chunks.add(new int[] {cx + o[0], cz + o[1]});
+                long start = System.nanoTime();
                 BatchRunner.Tally tally = batch(store, chunks, step);
+                if (!clear) reportTimings(tally.done(), (System.nanoTime() - start) / 1e9);
                 checked = to; // si se paro a mitad del lote, "revisados" cuenta de mas hasta un lote
                 if (!clear) save();
                 changed += tally.done();
@@ -282,15 +312,19 @@ final class Worker {
 
     /** 1 = genero, 0 = ya habia algo, -1 = DH fallo (no se escribe). */
     private int fillOne(DhStore store, Sampler sampler, int x, int z) throws InterruptedException {
+        // lo cargado es real: con el radio interior ajustado a la vision, los dos se tocan
+        if (store.world.getChunkSource().hasChunk(x, z)) return 0;
         List<Layer<BlockState>> column = store.read(x, z);
         if (column == null) return -1;
         // lo inventado por el otro modo se reemplaza aunque no este anotado
         GenMode made = FakeDetector.madeBy(column);
         if (FakeDetector.classify(column) != Column.EMPTY && (made == null || made == settings.mode())) return 0;
         double sink = TerrainBlend.maxSink(MarFalsoConfig.INSTANCE.terrenoAlto.get());
+        List<TerrainBlend.Sample<BlockState>> samples = sampler.around(x, z);
         LevelChunk chunk = settings.mode() == GenMode.SEMILLA
-            ? SeedTerrain.chunk(store.world, x, z, SeedWorldgen.forSeed(settings.seed(), store.world), sampler.around(x, z))
-            : ChunkFactory.terrain(store.world, x, z, sampler.around(x, z), sink);
+            ? SeedTerrain.chunk(store.world, x, z, SeedWorldgen.forSeed(settings.seed(), store.world),
+                MarFalsoConfig.INSTANCE.rejilla.get(), samples)
+            : ChunkFactory.terrain(store.world, x, z, samples, sink);
         ledger.add(ChunkPos.asLong(x, z)); // antes de escribir: que sobre una entrada no hace dano
         return store.write(chunk) ? 1 : -1;
     }

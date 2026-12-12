@@ -9,7 +9,7 @@ y se los entrega a DH para que los dibuje.
 ```
 src/main/java/marfalso/
   MarFalso.java        arranque del mod: registra config, comandos y el "tick" que abre la pantalla
-  MarFalsoConfig.java  opciones (Fzzy Config): radio, pausa, lote, hilos, automatico, terrenoAlto, verbose, generacion
+  MarFalsoConfig.java  opciones (Fzzy Config): radio, pausa, lote, hilos, automatico, terrenoAlto, verbose, generacion, rejilla
   Commands.java        /marfalso ... (solo traduce comandos a llamadas a Worker)
   Worker.java          hilo en segundo plano: recorre chunks, decide, escribe. Modo auto y pasadas manuales
   AutoStarter.java     supervisor: cada 2 s decide (con core/AutoPolicy) si arrancar solo el modo auto o avisar
@@ -31,7 +31,8 @@ src/main/java/marfalso/
     Partition.java       reparto por turnos de una lista en N partes
     StopReason.java      por que paro el modo auto y si puede reiniciarse solo
     AutoPolicy.java      decide: nada, arrancar, avisar inactivo o avisar sin DH
-    SeedText, GenMode, SeedBlend, Bilinear, Surface, ServerKey   modo SEMILLA
+    SeedText, GenMode, SeedBlend, Bilinear, Surface, ServerKey, SeedGrid, HeightCache   modo SEMILLA
+    Timings              tiempo por fase, para verbose
     Ledger, Regen        registro de lo escrito y cuando hay que borrarlo
     Layer.java, Column.java   tipos de datos
 src/test/java/marfalso/core/   una clase de prueba por clase de core/
@@ -42,7 +43,7 @@ src/test/java/marfalso/core/   una clase de prueba por clase de core/
 ```
 Worker.follow (hilo propio, en bucle)
  ├─ lee jugador, posicion y mirada      (Minecraft)
- ├─ Ring.offsets(SAFE_RADIUS, radio)    chunks candidatos, de cerca a lejos
+ ├─ Ring.offsets(interior, radio)     chunks candidatos, de cerca a lejos
  ├─ ViewCone.visible                    solo los que mira el jugador
  └─ por cada chunk, fillOne:
       DhStore.read            -> capas de la columna central   (DH)
@@ -55,8 +56,9 @@ Worker.follow (hilo propio, en bucle)
 `limpiar` es el mismo recorrido, pero sobre chunks clasificados `FAKE`, que reemplaza por un chunk vacío.
 
 ## Ideas que sostienen el diseño
-- **Nunca se escribe terreno real.** Dentro de `Limits.SAFE_RADIUS` (14 chunks) el servidor manda el terreno, y
-  fuera de él solo se escribe si la columna está `EMPTY`.
+- **Nunca se escribe terreno real.** El radio interior es la distancia de visión efectiva, como mucho
+  `Limits.SAFE_RADIUS` (14 chunks): un radio fijo mayor que la visión dejaba un anillo vacío. Más allá solo se
+  escribe si el chunk no está cargado y la columna está `EMPTY`.
 - **Lo inventado se reconoce a sí mismo.** Cada columna falsa lleva una esponja en y=48 (`FakeDetector.FLOOR`) sin
   nada debajo. Así `limpiar` la distingue de un océano real, que baja hasta la roca. El mar de versiones viejas
   (solo agua y arena desde y=48) también se reconoce.
@@ -91,10 +93,16 @@ falso al visitar la zona, y el acantilado blanco junto al agua.
 - **Icono:** `src/main/resources/marfalso.png` (128x128, mar con horizonte en damero y la esponja marcadora).
   `scripts/icono.ps1` lo regenera.
 
+## Tiempos (`verbose`)
+Cada lote con chunks generados escribe en el chat su duración y los ms por chunk de altura, bioma, lectura de DH,
+relleno de bloques y escritura. Los ms se suman entre hilos; `escribir` no incluye la `pausa` ni el trabajo que DH
+hace después en sus propios hilos.
+
 ## Hilos y modo automático al entrar
 - **Hilos (`hilos`, 1 a 8).** El hilo `marfalso` sigue eligiendo cada lote (para seguir la mirada). `BatchRunner`
   reparte los chunks del lote por turnos entre N ranuras y espera a que todas terminen. Cada ranura tiene su propio
-  `Sampler` y su propia caché de DH (`DhStore.fork()`): no se comparte nada mutable entre hilos. `pausa` se aplica por hilo.
+  `Sampler` y su propia caché de DH (`DhStore.fork()`): solo comparten las superficies reales ya
+  leídas (`ConcurrentHashMap`, se vacía en cada lote), para no leer lo mismo una vez por hilo. `pausa` se aplica por hilo.
   Una excepción en cualquier ranura frena a las demás y detiene la pasada con `StopReason.ERROR`.
 - **Por qué se detiene el modo automático** (`StopReason`, y el mensaje de parada lo dice):
   | Razón | Cuándo | ¿Reinicia solo? |
@@ -113,8 +121,9 @@ falso al visitar la zona, y el acantilado blanco junto al agua.
   Overworld (`dimension/overworld.json` si algún mod lo trae, como Terralith; si no, el preset `normal`) y arma un
   `RandomState` con la semilla. Si TerraBlender está instalado se le llama a mano (`LevelUtils.initializeBiomes`),
   porque en el juego solo lo hace al arrancar un servidor. Los modificadores de Lithostitched **no** se aplican.
-- **Chunk.** Altura en una rejilla de 4 bloques (`SeedBlend` la funde con el terreno real vecino, `Bilinear` rellena);
-  bioma y bloque de superficie por celda de 4x4 (`Surface`). El marcador es esponja mojada en y=48.
+- **Chunk.** Altura en una rejilla de 4, 8 o 16 bloques (`rejilla`; `SeedBlend` la funde con el terreno real vecino,
+  `Bilinear` rellena); un bioma y bloque de superficie por celda (`Surface`). `HeightCache` evita recalcular los
+  puntos que comparten chunks vecinos. El marcador es esponja mojada en y=48.
 - **Registro y limpieza.** Cada chunk escrito se anota por servidor (`Ledger`). Si cambia el modo o la semilla
   (`Regen`), la siguiente pasada borra primero lo anotado que siga siendo falso. En un mundo local no se guarda.
 - Al rellenar, lo inventado por el otro modo (según el marcador) se reemplaza aunque no esté anotado. Con el mismo

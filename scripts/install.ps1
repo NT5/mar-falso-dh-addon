@@ -22,8 +22,10 @@ if (-not (Test-Path $bak)) {
     Copy-Item "$dir\DistantHorizons.sqlite*" $bak
 }
 foreach ($f in Get-ChildItem "$bak\DistantHorizons.sqlite*") { "respaldo: $($f.Name)  $([math]::Round($f.Length/1MB)) MB" }
-$jar = Get-ChildItem "$(Split-Path $PSScriptRoot)\build\libs\marfalso-*.jar"
-if ($jar.Count -ne 1) { throw "Corre primero .\gradlew build (hay $($jar.Count) jars en build\libs)" }
+$repo = Split-Path $PSScriptRoot
+$version = (Select-String "$repo\gradle.properties" -Pattern '^mod_version=(.+)$').Matches[0].Groups[1].Value.Trim()
+$jar = "$repo\build\libs\marfalso-$version.jar"
+if (-not (Test-Path $jar)) { throw "Corre primero .\gradlew build (falta $jar)" }
 Remove-Item "$mc\mods\marfalso-*.jar" -ErrorAction SilentlyContinue
 Copy-Item $jar "$mc\mods\"
 "Mod instalado."

@@ -8,6 +8,7 @@ import com.seibel.distanthorizons.api.objects.data.DhApiTerrainDataPoint;
 import java.util.ArrayList;
 import java.util.List;
 import marfalso.core.Layer;
+import marfalso.core.Timings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.block.Block;
@@ -61,8 +62,10 @@ final class DhStore {
 
     /** Columna central del chunk. null si DH no pudo responder o algun bloque no se puede leer. */
     List<Layer<BlockState>> read(int chunkX, int chunkZ) {
+        long start = System.nanoTime();
         DhApiResult<DhApiTerrainDataPoint[]> result = DhApi.Delayed.terrainRepo
             .getColumnDataAtBlockPos(level, chunkX * 16 + 8, chunkZ * 16 + 8, cache);
+        Worker.TIMINGS.add(Timings.Phase.LEER, System.nanoTime() - start);
         if (!result.success) return null;
         List<Layer<BlockState>> layers = new ArrayList<>();
         if (result.payload == null) return layers;
@@ -84,7 +87,9 @@ final class DhStore {
     }
 
     boolean write(LevelChunk chunk) throws InterruptedException {
+        long start = System.nanoTime();
         boolean ok = DhApi.Delayed.terrainRepo.overwriteChunkDataAsync(level, new Object[] {chunk, world}).success;
+        Worker.TIMINGS.add(Timings.Phase.ESCRIBIR, System.nanoTime() - start); // sin la pausa
         Thread.sleep(MarFalsoConfig.INSTANCE.pausa.get()); // no saturar la cola de DH
         return ok;
     }
