@@ -47,14 +47,15 @@ final class Sampler {
         Optional<Layer<BlockState>> known = seen.get(key);
         if (known != null) return known;
         // fuera de computeIfAbsent: la lectura bloquea y frenaria a los otros hilos
-        Optional<Layer<BlockState>> read = readSurface(x, z);
+        List<Layer<BlockState>> column = store.read(x, z);
+        if (column == null) return Optional.empty(); // DH fallo: no se guarda, se reintenta
+        Optional<Layer<BlockState>> read = highestSolid(column);
         seen.put(key, read);
         return read;
     }
 
-    private Optional<Layer<BlockState>> readSurface(int x, int z) {
-        List<Layer<BlockState>> column = store.read(x, z);
-        if (column == null || FakeDetector.classify(column) != Column.REAL) return Optional.empty();
+    private static Optional<Layer<BlockState>> highestSolid(List<Layer<BlockState>> column) {
+        if (FakeDetector.classify(column) != Column.REAL) return Optional.empty();
         Layer<BlockState> best = null;
         for (Layer<BlockState> layer : column) {
             if (layer.kind() != Layer.Kind.WATER && (best == null || layer.top() > best.top())) best = layer;

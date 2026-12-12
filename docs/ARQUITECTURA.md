@@ -33,6 +33,7 @@ src/main/java/marfalso/
     AutoPolicy.java      decide: nada, arrancar, avisar inactivo o avisar sin DH
     SeedText, GenMode, SeedBlend, Bilinear, Surface, ServerKey, SeedGrid, HeightCache   modo SEMILLA
     Timings              tiempo por fase, para verbose
+    Expiry               plazo para renovar datos guardados
     Ledger, Regen        registro de lo escrito y cuando hay que borrarlo
     Layer.java, Column.java   tipos de datos
 src/test/java/marfalso/core/   una clase de prueba por clase de core/
@@ -102,7 +103,8 @@ hace después en sus propios hilos.
 - **Hilos (`hilos`, 1 a 8).** El hilo `marfalso` sigue eligiendo cada lote (para seguir la mirada). `BatchRunner`
   reparte los chunks del lote por turnos entre N ranuras y espera a que todas terminen. Cada ranura tiene su propio
   `Sampler` y su propia caché de DH (`DhStore.fork()`): solo comparten las superficies reales ya
-  leídas (`ConcurrentHashMap`, se vacía en cada lote), para no leer lo mismo una vez por hilo. `pausa` se aplica por hilo.
+  leídas (`ConcurrentHashMap`), que duran toda la pasada (en automático, 60 s): los lotes vecinos buscan casi
+  los mismos puntos. No deciden qué se escribe, así que un dato viejo solo afecta a la unión con el terreno falso. `pausa` se aplica por hilo.
   Una excepción en cualquier ranura frena a las demás y detiene la pasada con `StopReason.ERROR`.
 - **Por qué se detiene el modo automático** (`StopReason`, y el mensaje de parada lo dice):
   | Razón | Cuándo | ¿Reinicia solo? |

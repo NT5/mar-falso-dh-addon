@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import marfalso.core.BatchRunner;
 import marfalso.core.Column;
+import marfalso.core.Expiry;
 import marfalso.core.FakeDetector;
 import marfalso.core.GenMode;
 import marfalso.core.Layer;
@@ -58,6 +59,7 @@ final class Worker {
     private final BatchRunner runner = new BatchRunner();
     private final List<Slot> slots = new ArrayList<>(); // solo la toca el hilo de la pasada
     private final Map<Long, Optional<Layer<BlockState>>> surfaces = new ConcurrentHashMap<>(); // muestras reales
+    private final Expiry surfacesAge = new Expiry(60_000_000_000L); // nanos; solo para el modo automatico
     private Settings settings; // los de la pasada en curso
     private String key; // servidor de la pasada; null en mundo local (el registro no se guarda)
     private Ledger ledger;
@@ -187,14 +189,19 @@ final class Worker {
 
     /** Un dato viejo en cache podria hacer pisar terreno recien explorado. */
     private void forgetAll() {
-        surfaces.clear();
         for (Slot s : slots) s.store().forget();
+    }
+
+    private void forgetSurfaces() {
+        surfaces.clear();
+        surfacesAge.renew(System.nanoTime());
     }
 
     /** Cada pasada empieza de cero: sin caches ni tiempos de la anterior. */
     private void reset() {
         ledger = null;
         slots.clear();
+        forgetSurfaces();
         SeedWorldgen.forgetHeights();
         TIMINGS.report(1);
     }
@@ -222,6 +229,8 @@ final class Worker {
                 int cx = player.chunkPosition().x, cz = player.chunkPosition().z;
                 double yaw = player.getYRot();
                 forgetAll();
+                // el automatico no termina: se renuevan para ver el terreno recien explorado
+                if (surfacesAge.due(System.nanoTime())) forgetSurfaces();
                 List<int[]> chunks = new ArrayList<>();
                 int reached = 0;
                 for (int[] o : offsets) {
