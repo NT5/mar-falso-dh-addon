@@ -34,9 +34,17 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// mods.toml toma versiones y rangos de gradle.properties; si falta una propiedad el build falla
 processResources {
-    inputs.property 'mod_version', mod_version
-    filesMatching('META-INF/mods.toml') { expand 'mod_version': mod_version }
+    def props = [
+        mod_version                   : mod_version,
+        minecraft_version_range       : minecraft_version_range,
+        forge_version_range           : forge_version_range,
+        distant_horizons_version_range: distant_horizons_version_range,
+        fzzy_config_version_range     : fzzy_config_version_range,
+    ]
+    inputs.properties props
+    filesMatching('META-INF/mods.toml') { expand props }
 }
 
 // el juego corre con nombres ofuscados: el jar que se instala es el reobfuscado

@@ -68,3 +68,14 @@ Worker.follow (hilo propio, en bucle)
 ## Riesgos conocidos (sin comprobar en el juego)
 Están en [`PENDIENTES.md`](../PENDIENTES.md): que DH conserve la esponja marcadora, que el terreno real reemplace al
 falso al visitar la zona, y el acantilado blanco junto al agua.
+
+## Metadatos del mod (`mods.toml`)
+- **Solo cliente:** `displayTest="IGNORE_SERVER_VERSION"` (el servidor puede no tenerlo), todas las dependencias con
+  `side="CLIENT"` y `clientSideOnly="true"` (lo usan Catalogue y similares para mostrar la insignia). Forge no impide
+  poner el jar en un servidor dedicado; el mod no se ha probado ahí y no debe instalarse.
+- **Dependencias obligatorias:** Forge `[47,48)`, Minecraft `[1.20.1,1.21)`, Distant Horizons `[3.4,)` (se usa su API)
+  y Fzzy Config `[0.7,)`. Kotlin for Forge lo trae Fzzy.
+- **Versiones y rangos** viven en `gradle.properties` y se inyectan al construir: una sola fuente de verdad.
+  La sintaxis de rango es la de Maven (`[a,b)` incluye `a`, excluye `b`).
+- **Icono:** `src/main/resources/marfalso.png` (128x128, mar con horizonte en damero y la esponja marcadora).
+  `scripts/icono.ps1` lo regenera.

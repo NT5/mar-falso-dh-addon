@@ -43,5 +43,6 @@ o la variable de entorno `MARFALSO_INSTANCE`. `-Restaurar` devuelve la base de D
 | entender cómo está armado | [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) |
 | arreglar un error sin adivinar | [`docs/DEPURACION.md`](docs/DEPURACION.md) |
 | saber las reglas de trabajo (pruebas, mutación) | [`CONTRIBUIR.md`](CONTRIBUIR.md) |
-| cambiar versiones de Forge o de las dependencias | `gradle.properties` |
+| cambiar versiones, rangos de dependencias o la versión del mod | `gradle.properties` (alimenta `mods.toml`) |
+| cambiar nombre, descripción o icono del mod | `src/main/resources/META-INF/mods.toml`; el icono se regenera con `scripts/icono.ps1` |
 | ver por qué se diseñó así el relleno | `docs/superpowers/specs/` (histórico) |
