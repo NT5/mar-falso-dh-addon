@@ -1,6 +1,7 @@
 package marfalso;
 
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -12,9 +13,15 @@ public class MarFalso {
 
     public MarFalso() {
         MarFalsoConfig.INSTANCE.getClass(); // registra la config en Fzzy
-        MinecraftForge.EVENT_BUS.addListener(new Commands(new Worker())::register);
+        Worker worker = new Worker();
+        AutoStarter starter = new AutoStarter(worker);
+        MinecraftForge.EVENT_BUS.addListener(new Commands(worker)::register);
+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> starter.onLogin());
+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> starter.onLogout());
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
-            if (!openConfig || e.phase != TickEvent.Phase.END) return;
+            if (e.phase != TickEvent.Phase.END) return;
+            starter.tick();
+            if (!openConfig) return;
             openConfig = false;
             ConfigApiJava.INSTANCE.openScreen("marfalso");
         });
