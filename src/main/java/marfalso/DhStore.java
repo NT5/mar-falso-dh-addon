@@ -29,10 +29,26 @@ final class DhStore {
     /** null si no es el Overworld o DH no esta cargado. */
     static DhStore overworld() {
         ClientLevel world = Minecraft.getInstance().level;
+        IDhApiLevelWrapper wrapper = overworldWrapper(world);
+        return wrapper == null ? null : new DhStore(world, wrapper);
+    }
+
+    /** Lo mismo que {@code overworld() != null}, sin crear una cache de DH. */
+    static boolean overworldReady() {
+        return overworldWrapper(Minecraft.getInstance().level) != null;
+    }
+
+    private static IDhApiLevelWrapper overworldWrapper(ClientLevel world) {
+        if (world == null || DhApi.Delayed.worldProxy == null) return null;
         for (IDhApiLevelWrapper w : DhApi.Delayed.worldProxy.getAllLoadedLevelWrappers()) {
-            if (w.getWrappedMcObject() == world && w.getDimensionName().contains("overworld")) return new DhStore(world, w);
+            if (w.getWrappedMcObject() == world && w.getDimensionName().contains("overworld")) return w;
         }
         return null;
+    }
+
+    /** Mismo nivel de DH, cache propia: una por hilo. */
+    DhStore fork() {
+        return new DhStore(world, level);
     }
 
     boolean worldChanged() {
