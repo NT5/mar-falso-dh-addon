@@ -34,6 +34,8 @@ public final class MarFalsoConfig extends Config {
     // el terreno falso lejano se hunde como mucho un 30 % hacia el mar: menos salto de altura, pero mas montanas
     @Comment("Si esta activo, el terreno falso lejano se hunde como mucho un 30 % hacia el mar. Solo afecta a chunks nuevos.")
     public ValidatedBoolean terrenoAlto = new ValidatedBoolean(false);
+    @Comment("El modo automatico espera mientras no te llegue luz del cielo (cuevas y fondo del mar).")
+    public ValidatedBoolean pausaEnCueva = new ValidatedBoolean(true);
     @Comment("Muestra en el chat el avance del modo automatico.")
     public ValidatedBoolean verbose = new ValidatedBoolean(false);
     @Comment("MEZCLA continua el terreno real; SEMILLA lo calcula desde la semilla del servidor (experimental).")

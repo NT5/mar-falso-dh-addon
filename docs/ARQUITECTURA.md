@@ -9,7 +9,7 @@ y se los entrega a DH para que los dibuje.
 ```
 src/main/java/marfalso/
   MarFalso.java        arranque del mod: registra config, comandos y el "tick" que abre la pantalla
-  MarFalsoConfig.java  opciones (Fzzy Config): radio, pausa, lote, hilos, automatico, terrenoAlto, verbose, generacion, rejilla
+  MarFalsoConfig.java  opciones (Fzzy Config): radio, pausa, lote, hilos, automatico, terrenoAlto, pausaEnCueva, verbose, generacion, rejilla
   Commands.java        /marfalso ... (solo traduce comandos a llamadas a Worker)
   Worker.java          hilo en segundo plano: recorre chunks, decide, escribe. Modo auto y pasadas manuales
   AutoStarter.java     supervisor: cada 2 s decide (con core/AutoPolicy) si arrancar solo el modo auto o avisar
@@ -34,6 +34,7 @@ src/main/java/marfalso/
     SeedText, GenMode, SeedBlend, Bilinear, Surface, ServerKey, SeedGrid, HeightCache   modo SEMILLA
     Timings              tiempo por fase, para verbose
     Expiry               plazo para renovar datos guardados
+    CavePause            el modo auto espera si no llega luz del cielo
     Ledger, Regen        registro de lo escrito y cuando hay que borrarlo
     Layer.java, Column.java   tipos de datos
 src/test/java/marfalso/core/   una clase de prueba por clase de core/
@@ -44,6 +45,7 @@ src/test/java/marfalso/core/   una clase de prueba por clase de core/
 ```
 Worker.follow (hilo propio, en bucle)
  ├─ lee jugador, posicion y mirada      (Minecraft)
+ ├─ CavePause.pause                     sin luz del cielo (pausaEnCueva) espera 500 ms
  ├─ Ring.offsets(interior, radio)     chunks candidatos, de cerca a lejos
  ├─ ViewCone.visible                    solo los que mira el jugador
  └─ por cada chunk, fillOne:

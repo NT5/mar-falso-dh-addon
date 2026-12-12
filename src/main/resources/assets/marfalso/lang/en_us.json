@@ -13,6 +13,8 @@
   "marfalso.marfalso.automatico.desc": "Arranca el modo automatico solo al entrar al Overworld con Distant Horizons listo. Si esta apagado, el mod avisa una vez de que esta inactivo.",
   "marfalso.marfalso.terrenoAlto": "Terreno alto",
   "marfalso.marfalso.terrenoAlto.desc": "Encendido: el terreno falso lejano se hunde como mucho un 30 % hacia el mar. Menos salto de altura al llegar el chunk real, pero puede dar montanas de mas. Solo afecta a chunks nuevos.",
+  "marfalso.marfalso.pausaEnCueva": "Pausa en cuevas",
+  "marfalso.marfalso.pausaEnCueva.desc": "El modo automatico espera mientras no te llegue luz del cielo (cuevas y fondo del mar), porque el terreno lejano no se ve. Por defecto encendido.",
   "marfalso.marfalso.verbose": "Detallado",
   "marfalso.marfalso.verbose.desc": "Muestra en el chat el avance del modo automatico: chunks nuevos, revisados, fallos, hilos y tiempos por fase.",
   "marfalso.marfalso.generacion": "Generacion",

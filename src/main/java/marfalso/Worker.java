@@ -13,6 +13,7 @@ import java.util.OptionalLong;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import marfalso.core.BatchRunner;
+import marfalso.core.CavePause;
 import marfalso.core.Column;
 import marfalso.core.Expiry;
 import marfalso.core.FakeDetector;
@@ -28,7 +29,9 @@ import marfalso.core.Timings;
 import marfalso.core.ViewCone;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
@@ -213,6 +216,7 @@ final class Worker {
         List<int[]> offsets = List.of();
         Set<Long> done = new HashSet<>();
         int written = 0;
+        boolean paused = false;
         StopReason why;
         try {
             boolean clean = regen(store);
@@ -224,6 +228,13 @@ final class Worker {
                 LocalPlayer player = Minecraft.getInstance().player;
                 if (player == null) { why = StopReason.NO_PLAYER; break; }
                 if (!clean) { why = store.worldChanged() ? StopReason.WORLD_CHANGED : StopReason.USER; break; }
+                int skyLight = store.world.getBrightness(LightLayer.SKY, BlockPos.containing(player.getEyePosition()));
+                boolean dark = CavePause.pause(MarFalsoConfig.INSTANCE.pausaEnCueva.get(), skyLight);
+                if (dark != paused) Chat.show((paused = dark) ? "auto: en pausa, no te llega luz del cielo" : "auto: sigo generando", true);
+                if (dark) {
+                    Thread.sleep(500);
+                    continue;
+                }
                 int wanted = MarFalsoConfig.INSTANCE.radio.get(), near = innerRadius();
                 if (radius != wanted || inner != near) offsets = Ring.offsets(inner = near, radius = wanted);
                 int cx = player.chunkPosition().x, cz = player.chunkPosition().z;
