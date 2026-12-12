@@ -1,3 +1,6 @@
+> **Nota histórica (2026-12-11):** este diseño se escribió cuando el proyecto aún compilaba con `javac` y
+> scripts `.ps1`. Hoy se usa Gradle y la config es de Fzzy Config; ver `README.md` y `docs/ARQUITECTURA.md`.
+
 # Terreno continuado: diseño
 
 ## Para qué

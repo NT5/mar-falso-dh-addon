@@ -1,25 +1,47 @@
-# MarFalso
-Rellena los huecos de Distant Horizons en servidores sin DH. Forge 1.20.1, solo cliente.
+# Mar Falso
+
+Mod **solo de cliente** (Forge 1.20.1) que rellena los huecos de [Distant Horizons](https://modrinth.com/mod/distanthorizons)
+cuando juegas en un servidor que no tiene DH. En vez de dejar el horizonte vacío, genera terreno que **continúa el real
+de los alrededores** y baja suavemente hasta el mar.
+
+> Estado: prueba personal (versión 0.1). Los pendientes están en [`PENDIENTES.md`](PENDIENTES.md).
+
+## Usarlo
+
+Requisitos en el juego: Forge 47.x (1.20.1), Distant Horizons 3.4, [Fzzy Config](https://modrinth.com/mod/fzzy-config) 0.7+.
 
 | Comando | Hace |
 |---|---|
-| `/marfalso <radio>` | genera en ese radio |
-| `/marfalso auto` | genera hacia donde miras |
-| `/marfalso parar` | detiene |
-| `/marfalso limpiar <radio>` | borra lo inventado |
-| `/marfalso` | abre los ajustes (Fzzy Config; también en Mods > Mar Falso). Requiere Fzzy Config 0.7+ |
+| `/marfalso` | abre los ajustes (Fzzy Config; también en Mods > Mar Falso) |
+| `/marfalso auto` | genera hacia donde miras, en segundo plano |
+| `/marfalso parar` | detiene la pasada en curso |
+| `/marfalso <radio>` | revisa y genera en ese radio (en chunks, 1 a 256) |
+| `/marfalso limpiar <radio>` | borra lo que inventó el mod; nunca toca terreno real |
 
-## Desarrollo
-Requisitos: solo un JDK 17 o superior para arrancar Gradle; Gradle (wrapper), el JDK 17 de compilación,
-Minecraft/Forge y las dependencias (Distant Horizons, Fzzy Config, Kotlin for Forge, desde Modrinth) se descargan solos.
-Las versiones están en `gradle.properties`; Forge debe coincidir con el de la instancia.
+Ajustes (`config/marfalso.toml`, se editan desde la pantalla): `radio`, `pausa`, `lote`, `verbose`.
+Si hay tirones, sube `pausa` o baja `lote`.
 
-| Comando | Hace |
+## Desarrollar
+
+Solo necesitas un JDK 17 o superior para arrancar Gradle; lo demás se descarga solo
+(el JDK 17 de compilación, Minecraft, Forge y las dependencias desde Modrinth).
+
+```powershell
+.\gradlew build      # compila, corre las pruebas y deja el jar listo para el juego en build\libs\
+.\gradlew test       # solo las pruebas (JUnit 5)
+.\gradlew pitest     # pruebas de mutación del núcleo; falla si bajan del 90 %
+.\scripts\install.ps1   # con el juego cerrado: respalda la base de DH y copia el jar
+```
+
+`install.ps1` apunta a la instancia "DY10 Perfection" de PrismLauncher; para otra usa `-Instancia "ruta"`
+o la variable de entorno `MARFALSO_INSTANCE`. `-Restaurar` devuelve la base de DH al respaldo y quita el mod.
+
+### Dónde está cada cosa
+
+| Quiero... | Mira |
 |---|---|
-| `.\gradlew build` | compila, corre las pruebas y deja el jar (ya reofuscado) en `build/libs/` |
-| `.\gradlew test` | solo las pruebas (JUnit 5, sobre `core/`) |
-| `.\gradlew pitest` | pruebas de mutación del núcleo (PIT); falla si bajan del 90 % (informe en `build/reports/pitest/`) |
-| `.\scripts\install.ps1` | con el juego cerrado: respalda la base de DH y copia el jar; `-Restaurar` la devuelve |
-
-`install.ps1` apunta a la instancia "DY10 Perfection" de PrismLauncher; para otra: `-Instancia "ruta"` o la variable `MARFALSO_INSTANCE`.
-Los nombres de Minecraft son los oficiales (Mojang); ForgeGradle los traduce al compilar el jar.
+| entender cómo está armado | [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) |
+| arreglar un error sin adivinar | [`docs/DEPURACION.md`](docs/DEPURACION.md) |
+| saber las reglas de trabajo (pruebas, mutación) | [`CONTRIBUIR.md`](CONTRIBUIR.md) |
+| cambiar versiones de Forge o de las dependencias | `gradle.properties` |
+| ver por qué se diseñó así el relleno | `docs/superpowers/specs/` (histórico) |

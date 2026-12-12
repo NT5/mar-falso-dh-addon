@@ -1,0 +1,47 @@
+package marfalso.core;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** Las opciones de Fzzy usan estos rangos: fuera de ellos el modo automatico no avanza o falla. */
+class LimitsTest {
+    @Test
+    @DisplayName("con el radio minimo aun queda un anillo que rellenar fuera de la zona del servidor (188 chunks)")
+    void minimumRadiusStillLeavesWork() {
+        assertEquals(188, Ring.offsets(Limits.SAFE_RADIUS, Limits.RADIUS_MIN).size());
+    }
+
+    @Test
+    @DisplayName("por defecto el alcance es el maximo: todo")
+    void defaultReachIsTheMaximum() {
+        assertEquals(256, Limits.RADIUS_MAX);
+        assertEquals(Limits.RADIUS_MAX, Limits.RADIUS_DEFAULT);
+    }
+
+    @Test
+    @DisplayName("Thread.sleep(negativo) lanza: la pausa minima no puede ser negativa")
+    void pauseCanNotBeNegative() {
+        assertTrue(Limits.PAUSE_MIN >= 0);
+    }
+
+    @Test
+    @DisplayName("un lote de 0 chunks no avanza nunca: el minimo es 1 o mas")
+    void batchCanNotBeEmpty() {
+        assertTrue(Limits.BATCH_MIN >= 1);
+    }
+
+    @Test
+    @DisplayName("los valores por defecto caen dentro de su rango")
+    void defaultsAreInsideTheirRange() {
+        assertTrue(inRange(Limits.RADIUS_DEFAULT, Limits.RADIUS_MIN, Limits.RADIUS_MAX), "radio");
+        assertTrue(inRange(Limits.PAUSE_DEFAULT, Limits.PAUSE_MIN, Limits.PAUSE_MAX), "pausa");
+        assertTrue(inRange(Limits.BATCH_DEFAULT, Limits.BATCH_MIN, Limits.BATCH_MAX), "lote");
+    }
+
+    private static boolean inRange(int value, int min, int max) {
+        return min <= value && value <= max;
+    }
+}
