@@ -10,7 +10,7 @@ class StopReasonTest {
     @ParameterizedTest(name = "{0} reinicia solo: {1}")
     @CsvSource({
         "USER, false",          // el jugador lo detuvo: no contradecirlo
-        "CAP, false",           // el tope existe para no llenar el disco
+        "CAP, true",            // el tope es por pasada: la siguiente empieza de cero y sigue donde quedo
         "WORLD_CHANGED, true",  // otro servidor o dimension: hay que volver a empezar
         "NO_PLAYER, true",      // salio del mundo
         "ERROR, false",         // reiniciar repetiria el mismo fallo en bucle

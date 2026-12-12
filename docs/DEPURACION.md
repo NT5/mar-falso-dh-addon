@@ -100,8 +100,8 @@ Pistas por clase:
 - `ViewCone`: `yaw 0` mira a +Z, `yaw 90` a -X. Un error de signo se ve con yaw oblicuos (60°), no con 0° o 90°.
 - `FakeDetector`: una columna es falsa si su capa **más baja** empieza en `FLOOR - 8` o más y es solo mar o lleva
   esponja. No asumas que las capas llegan ordenadas.
-- `TerrainBlend`: peso `1/d²`, distancia mínima 1, fundido lineal hacia y=48 hasta `REACH_CHUNKS * 16` bloques,
-  tope 319.
+- `TerrainBlend`: peso `1/d²`, distancia mínima 1, fundido lineal hacia y=48 hasta `REACH_CHUNKS * 16` bloques
+  pero con tope `MAX_SINK` = 0.3 (el terreno nunca baja más del 30 % hacia el fondo), tope de altura 319.
 
 ## 7. Integración con DH (solo se ve en el juego)
 
@@ -137,7 +137,7 @@ Primero lee el mensaje de parada: dice la razón (`StopReason`). Luego:
 | Mensaje | Qué pasó | Qué comprobar |
 |---|---|---|
 | `Modo automatico detenido: lo detuviste con /marfalso parar` | `USER` | no se reinicia solo en esta sesión; `/marfalso auto` |
-| `... llego al tope de escrituras de una pasada` | `CAP`: 60000 chunks | normal en pasadas largas; `/marfalso auto` continúa (lo ya generado se salta) |
+| `... llego al tope de escrituras de una pasada` | `CAP`: 60000 chunks | normal en pasadas largas; el modo automático arranca otra pasada solo (lo ya generado se salta) |
 | `... cambiaste de mundo o dimension` / `saliste del mundo` | `WORLD_CHANGED` / `NO_PLAYER` | con `automatico` activo reinicia solo al estar en el Overworld con DH |
 | `Error, me detengo: ...` | `ERROR` | no reinicia solo; la traza completa está en `latest.log` (primera línea de `marfalso.*`) |
 | `Modo automatico inactivo. Activalo en los ajustes...` | `automatico` apagado al entrar | actívalo en `/marfalso` o usa `/marfalso auto` |

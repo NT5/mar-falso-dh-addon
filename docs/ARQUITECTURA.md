@@ -94,7 +94,7 @@ falso al visitar la zona, y el acantilado blanco junto al agua.
   | Razón | Cuándo | ¿Reinicia solo? |
   |---|---|---|
   | `USER` | `/marfalso parar` | no |
-  | `CAP` | 60000 escrituras en una pasada | no |
+  | `CAP` | 60000 escrituras en una pasada | sí (la nueva pasada empieza de cero y se salta lo ya generado) |
   | `WORLD_CHANGED` | otro mundo, servidor o dimensión | sí, al volver al Overworld con DH |
   | `NO_PLAYER` | el jugador deja de existir | sí |
   | `ERROR` | excepción | no (repetiría el fallo) |

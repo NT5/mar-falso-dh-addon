@@ -6,6 +6,7 @@ import java.util.List;
 public final class TerrainBlend {
     public static final int REACH_CHUNKS = 24;
     private static final int MAX_HEIGHT = 319;
+    private static final double MAX_SINK = 0.3;
 
     private TerrainBlend() {}
 
@@ -28,8 +29,9 @@ public final class TerrainBlend {
             }
         }
         if (block == null) return new Result<>(FakeDetector.FLOOR, null);
-        // cuanto mas lejos del terreno real, mas baja hacia el fondo marino
-        double fade = Math.min(1, Math.sqrt(nearest) / (REACH_CHUNKS * 16));
+        // cuanto mas lejos del terreno real, mas baja hacia el fondo marino, pero con tope: el terreno real
+        // casi nunca cae al mar y un hundimiento total daba un salto enorme al llegar el chunk real
+        double fade = Math.min(MAX_SINK, Math.sqrt(nearest) / (REACH_CHUNKS * 16));
         long height = Math.round(heights / weights * (1 - fade) + FakeDetector.FLOOR * fade);
         return new Result<>((int) Math.max(FakeDetector.FLOOR, Math.min(MAX_HEIGHT, height)), block);
     }

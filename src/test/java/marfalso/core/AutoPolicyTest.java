@@ -14,7 +14,7 @@ class AutoPolicyTest {
         "true,  false, true,  null,          false, false, START",            // activo y listo: arranca
         "true,  false, true,  WORLD_CHANGED, false, false, START",            // volvio de otra dimension
         "true,  false, true,  USER,          false, false, NONE",             // lo paro el jugador
-        "true,  false, true,  CAP,           false, false, NONE",
+        "true,  false, true,  CAP,           false, false, START",            // tope de pasada: sigue con otra
         "true,  false, true,  ERROR,         false, false, NONE",
         "false, false, true,  null,          false, false, NOTIFY_INACTIVE",  // inactivo al entrar: avisa
         "false, false, true,  null,          true,  false, NONE",             // ...una sola vez

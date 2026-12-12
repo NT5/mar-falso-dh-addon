@@ -3,7 +3,7 @@ package marfalso.core;
 /** Por que se detuvo una pasada del modo automatico. */
 public enum StopReason {
     USER("lo detuviste con /marfalso parar", false),
-    CAP("llego al tope de escrituras de una pasada", false),
+    CAP("llego al tope de escrituras de una pasada", true),
     WORLD_CHANGED("cambiaste de mundo o dimension", true),
     NO_PLAYER("saliste del mundo", true),
     ERROR("hubo un error (mira el log)", false);
